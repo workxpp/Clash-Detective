@@ -1,402 +1,678 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Clash Detective Activity Box</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
-/* Layout: a box lid (title + contents tabs) over one "sheet" at a time, like pulling items out of a pack */
+/* VOICE: friendly site-office pack, plain words for a 17-year-old
+   IDEA: a box lid over one sheet at a time, like pulling items out of a pack
+   PICTURE: the overlaid drawings, which the student marks up
+   COLOUR and TYPE: drawing ink, services blue, hi-vis yellow, SRM-style red; condensed headings
+   LAYOUT: lid with tabs, then one sheet; student tabs first, host tabs after */
 :root{
-  --paper:#eef0f1; --sheet:#ffffff; --ink:#26292b; --muted:#5f666b; --line:#c9cfd3;
-  --red:#d6102c; --red-ink:#ffffff; --svc:#1f6fb2; --hivis:#f3c316; --grid:#dfe4e7; --soft:#f6f7f8;
-  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
-  --body:"Source Sans 3","Segoe UI",Arial,sans-serif;
-  --mono:"IBM Plex Mono",Consolas,monospace;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --paper:#16191b; --sheet:#202427; --ink:#e8eaeb; --muted:#a3abb0; --line:#3a4146;
-  --red:#ff4a5e; --red-ink:#1a0d10; --svc:#6cb4ff; --hivis:#f3c316; --grid:#2a3034; --soft:#262b2e; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --paper:#16191b; --sheet:#202427; --ink:#e8eaeb; --muted:#a3abb0; --line:#3a4146;
-  --red:#ff4a5e; --red-ink:#1a0d10; --svc:#6cb4ff; --hivis:#f3c316; --grid:#2a3034; --soft:#262b2e; color-scheme:dark}
-*{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font:400 1.02rem/1.55 var(--body);
+  --paper:#eef0f1;--sheet:#fff;--ink:#26292b;--muted:#5f666b;--line:#c9cfd3;
+  --red:#d6102c;--red-ink:#fff;--svc:#1f6fb2;--str:#7d858a;--hivis:#f3c316;--grid:#dfe4e7;--soft:#f6f7f8;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Source Sans 3","Segoe UI",Arial,sans-serif;--mono:"IBM Plex Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#16191b;--sheet:#202427;--ink:#e8eaeb;--muted:#a3abb0;--line:#3a4146;--red:#ff4a5e;--red-ink:#1a0d10;--svc:#6cb4ff;--str:#9aa3a8;--grid:#2a3034;--soft:#262b2e;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#16191b;--sheet:#202427;--ink:#e8eaeb;--muted:#a3abb0;--line:#3a4146;--red:#ff4a5e;--red-ink:#1a0d10;--svc:#6cb4ff;--str:#9aa3a8;--grid:#2a3034;--soft:#262b2e;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.05rem/1.55 var(--body);overflow-x:clip;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
 .wrap{max-width:1040px;margin:0 auto;display:grid;gap:20px}
-h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;text-wrap:balance;margin:0;letter-spacing:.01em}
-h1{font-size:clamp(2.2rem,6vw,3.6rem);text-transform:uppercase}
-h2{font-size:1.9rem;text-transform:uppercase}
-h3{font-size:1.3rem}
+h1,h2,h3{font-family:var(--display);font-weight:700;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.4rem)}h2{font-size:1.9rem}h3{font-size:1.3rem}
 p{margin:0}
-.label{font:600 .74rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
-
-/* lid */
-.lid{background:var(--sheet);border:1px solid var(--line);border-top:10px solid var(--red);padding:22px 22px 0;display:grid;gap:14px}
-.lid-top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}
-.tape{background:repeating-linear-gradient(-45deg,var(--hivis) 0 14px,var(--ink) 14px 28px);height:8px;margin:0 -22px}
-.facts{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);padding:4px 10px;font-size:.88rem;background:var(--soft)}
-.chip b{font-family:var(--mono);font-weight:500}
-.draft{font-size:.88rem;color:var(--muted);max-width:60ch}
-nav{display:flex;flex-wrap:wrap;gap:0;border-top:1px solid var(--line);margin:0 -22px}
-nav a{flex:1 1 auto;text-align:center;padding:12px 14px;color:var(--ink);text-decoration:none;font:600 1rem/1 var(--display);letter-spacing:.06em;text-transform:uppercase;border-right:1px solid var(--line)}
-nav a:last-child{border-right:0}
-nav a[aria-current="page"]{background:var(--red);color:var(--red-ink)}
-nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
-
-/* sheet */
-.sheet{background:var(--sheet);border:1px solid var(--line);padding:26px clamp(16px,4vw,36px);display:grid;gap:22px}
-.sheet-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
-.cols>*{min-width:0}
-ul,ol{margin:0;padding-left:1.2em;display:grid;gap:6px}
-.box-list{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.box-list a{display:grid;gap:4px;padding:14px;border:1px solid var(--line);color:var(--ink);text-decoration:none;background:var(--soft)}
-.box-list a:hover{border-color:var(--red)}
-.box-list .n{font:600 1.15rem/1.1 var(--display);text-transform:uppercase}
-.table-wrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;min-width:520px;font-size:.95rem}
-th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
-th{background:var(--ink);color:var(--sheet);font:600 .9rem/1.2 var(--body);letter-spacing:.04em}
-td.t{font-family:var(--mono);white-space:nowrap}
-.check{list-style:none;padding:0}
-.check label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
-.check input{margin-top:.3em;width:1.05em;height:1.05em;accent-color:var(--red)}
-.callout{border-left:6px solid var(--hivis);background:var(--soft);padding:12px 16px}
-.scenario{border:2px dashed var(--ink);padding:18px;display:grid;gap:8px;background:var(--soft)}
-.task{display:grid;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
-.task h3 span{font-family:var(--mono);font-size:.95rem;color:var(--red);margin-right:8px}
-input[type=text],select,textarea{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);padding:8px 10px;width:100%}
-textarea{min-height:84px;resize:vertical}
-.haz{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px}
-.plan{border:1px solid var(--line);background:var(--sheet)}
-.plan svg{display:block;width:100%;height:auto}
-.stamp{display:inline-block;border:2px solid var(--red);color:var(--red);font:700 .8rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:5px 8px;transform:rotate(-2deg)}
-.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px 16px}
-.form-grid label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
-/* cards */
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
-.card{perspective:900px;background:none;border:0;padding:0;cursor:pointer;text-align:left;font:inherit;color:inherit;min-height:250px}
-.card-in{position:relative;width:100%;height:100%;min-height:250px;transition:transform .5s;transform-style:preserve-3d}
-.card[aria-pressed="true"] .card-in{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;padding:16px;display:grid;align-content:start;gap:10px;border:2px solid var(--ink)}
-.front{background:var(--sheet)}
-.front .kicker{background:var(--hivis);color:#26292b;font:700 .8rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;padding:6px 8px;justify-self:start}
-.back{background:var(--ink);color:var(--sheet);transform:rotateY(180deg)}
-.back .kicker{color:var(--hivis);font:700 .8rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase}
-.hint{font-size:.85rem;color:var(--muted)}
-.back .hint{color:var(--line)}
-.photo{border:2px dashed var(--line);min-height:180px;display:grid;place-items:center;text-align:center;padding:12px;color:var(--muted)}
-.photo img{max-height:260px;object-fit:contain}
-.sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
-.sign div{border-bottom:1px solid var(--ink);padding-top:28px;font-size:.88rem;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.card-in{transition:none}}
-
-.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.btn{font:600 .95rem/1 var(--body);padding:10px 14px;border:2px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer}
-.btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
-.score{display:flex;gap:16px;flex-wrap:wrap}
-.score div{border:1px solid var(--line);padding:8px 12px;background:var(--soft);display:grid;gap:2px;min-width:110px}
-.score b{font:600 1.6rem/1 var(--mono)}
-.drawing{border:1px solid var(--line);background:var(--sheet);overflow-x:auto}
-.drawing svg{display:block;width:100%;min-width:520px;height:auto;cursor:crosshair}
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.88rem;color:var(--muted)}
-.legend i{display:inline-block;width:22px;height:4px;vertical-align:middle;margin-right:6px}
-.found-list{list-style:none;padding:0;display:grid;gap:6px}
-.found-list li{border-left:5px solid var(--red);padding:6px 10px;background:var(--soft)}
-input[type=range]{accent-color:var(--svc);width:180px}
-.msg{min-height:1.4em;font-weight:600}
+.label{font:600 .85rem/1.2 var(--body);color:var(--muted)}
+.hint{font-size:.92rem;color:var(--muted)}
 [hidden]{display:none!important}
 </style>
-
+</head>
+<body>
 <div class="wrap">
-  <header class="lid">
-    <div class="lid-top">
-      <div style="display:grid;gap:8px;min-width:0">
-        <span class="label">SRM Work Experience Programme · Activity 3 · Prototype box</span>
-        <h1>Clash Detective</h1>
-      </div>
-      <span class="stamp">Draft prototype</span>
-    </div>
-    <div class="facts">
-      <span class="chip">Time <b>60 min</b></span>
-      <span class="chip">Host: design manager</span>
-      <span class="chip">Links: building services engineer · site engineer</span>
-      <span class="chip">Site office</span>
-      <span class="chip">One student, age 17</span>
-    </div>
-    <p class="draft">Built by the Northumbria student team for Sir Robert McAlpine. The drawings in this box are simplified illustrations of a single-bed delivery room with five clashes planted on purpose; replace them with edited versions of the project's own drawings before use.</p>
-    <div class="tape" aria-hidden="true"></div>
-    <nav aria-label="Box contents">
-      <a href="#box">In the box</a>
-      <a href="#host">Host guide</a>
-      <a href="#investigate">Investigate</a>
-      <a href="#documents">Documents</a>
-      <a href="#tq">TQ form</a>
-      <a href="#answers">Answer sheet</a>
-      <a href="#portfolio">Portfolio page</a>
-    </nav>
-  </header>
 
-  <!-- IN THE BOX -->
-  <section class="sheet" data-view="box">
-    <div class="sheet-head"><h2>What's in the box</h2><span class="label">Open in this order</span></div>
-    <p style="max-width:65ch">The architect draws the room. The building services engineer draws the pipes, ducts and outlets. When the two drawings are laid over each other, things sometimes end up in the same place. The student finds five planted clashes against the clock, then writes a technical query (TQ) to the design manager, the way a site engineer would.</p>
-    <ul class="box-list">
-      <li><a href="#host"><span class="n">Host guide</span><span>Aim, run sheet, questions to ask</span></a></li>
-      <li><a href="#investigate"><span class="n">Investigate</span><span>Overlay the drawings and find the clashes</span></a></li>
-      <li><a href="#documents"><span class="n">Documents</span><span>Architectural plan and services drawing, separately</span></a></li>
-      <li><a href="#tq"><span class="n">TQ form</span><span>Raise a query on one clash</span></a></li>
-      <li><a href="#answers"><span class="n">Answer sheet</span><span>All five clashes, why they matter, who fixes them</span></a></li>
-      <li><a href="#portfolio"><span class="n">Portfolio page</span><span>Reflection and host sign-off</span></a></li>
-    </ul>
-    <div class="callout"><b>Why this activity:</b> it uses edited project drawings, as Dr Ponton suggested, and shows how the design manager, building services engineer and site engineer pass information to each other through a TQ. It reuses on any project by editing that project's drawings.</div>
-  </section>
-
-  <!-- HOST GUIDE -->
-  <section class="sheet" data-view="host" hidden>
-    <div class="sheet-head"><h2>Host guide</h2><span class="label">Read in 3 minutes</span></div>
-    <p style="max-width:65ch"><b>Aim:</b> the student learns why drawings from different designers have to be coordinated, how to read a plan and a services drawing together, and how a TQ moves a problem from site to the design team.</p>
-    <div class="cols">
-      <div style="display:grid;gap:10px">
-        <h3>Before the session</h3>
-        <ul class="check">
-          <li><label><input type="checkbox" id="pre1"> Book 60 minutes, plus 10 minutes of the building services engineer's time at the end</label></li>
-          <li><label><input type="checkbox" id="pre2"> Open the box on a laptop or tablet, or print the documents</label></li>
-          <li><label><input type="checkbox" id="pre3"> Read the answer sheet so you know the five clashes</label></li>
-        </ul>
-      </div>
-      <div style="display:grid;gap:10px">
-        <h3>Three questions to ask</h3>
-        <ol>
-          <li>Why do two professional designers end up drawing things in the same place?</li>
-          <li>What would happen if nobody spotted this clash until the wall was built?</li>
-          <li>Who should answer your TQ, and how quickly?</li>
-        </ol>
-      </div>
+<style>
+.lid{background:var(--sheet);border:1px solid var(--line);border-top:10px solid var(--red);padding:22px 22px 0;display:grid;gap:14px}
+.lid-top{display:flex;flex-wrap:wrap;gap:12px 24px;justify-content:space-between;align-items:flex-start}
+.stamp{border:2px solid var(--red);color:var(--red);font:700 .85rem/1 var(--body);padding:6px 8px;transform:rotate(-2deg)}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);padding:4px 10px;font-size:.92rem;background:var(--soft)}
+.tape{background:repeating-linear-gradient(-45deg,var(--hivis) 0 14px,var(--ink) 14px 28px);height:8px;margin:0 -22px}
+nav{display:flex;flex-wrap:wrap;margin:0 -22px;border-top:1px solid var(--line)}
+nav .grp{display:flex;flex-wrap:wrap;flex:1 1 auto}
+nav .grp+.grp{border-left:3px solid var(--line)}
+nav a{flex:1 1 auto;text-align:center;padding:13px 12px;min-height:44px;color:var(--ink);text-decoration:none;font:600 1.05rem/1 var(--display);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+nav .host a{background:var(--soft);color:var(--muted)}
+nav a[aria-current="page"]{background:var(--red);color:var(--red-ink)}
+:focus-visible{outline:3px solid var(--hivis);outline-offset:2px}
+</style>
+<header class="lid">
+  <div class="lid-top">
+    <div style="display:grid;gap:8px">
+      <span class="label">SRM Work Experience Programme · Activity 3 · Prototype box</span>
+      <h1>Clash Detective</h1>
     </div>
-    <div style="display:grid;gap:10px">
-      <h3>Run sheet</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Time</th><th>What happens</th><th>You do</th></tr></thead>
-        <tbody>
-          <tr><td class="t">0:00–0:10</td><td>Briefing</td><td>Explain your role, show the two drawings separately, explain what a clash and a TQ are</td></tr>
-          <tr><td class="t">0:10–0:35</td><td>Investigate</td><td>Start the 20-minute timer; let the student overlay the drawings and hunt; give a hint only if they are stuck for 5 minutes</td></tr>
-          <tr><td class="t">0:35–0:50</td><td>Write a TQ</td><td>Student picks one clash and completes the TQ form</td></tr>
-          <tr><td class="t">0:50–1:00</td><td>Answer the TQ</td><td>You and the building services engineer "answer" it; explain that on site the site engineer raises TQs and the design team responds</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-    <div class="callout"><b>Hints if needed:</b> look where pipes or ducts cross an opening; look at what sits next to water; check that outlets are on the wall the room data sheet expects.</div>
-  </section>
+    <span class="stamp">Prototype for testing</span>
+  </div>
+  <div class="facts">
+    <span class="chip">60 minutes</span><span class="chip">One student, age 17</span>
+    <span class="chip">No construction knowledge needed</span><span class="chip">Host: design manager</span>
+    <span class="chip">Also: building services engineer, site engineer</span><span class="chip">Works on phone, tablet or laptop; printable pack available</span>
+  </div>
+  <p class="hint" style="max-width:70ch">The drawings in this box are placeholders made for training. They show one hospital delivery room (six planted problems) and, for a harder level, a whole maternity wing (ten planted problems). No real project information is used. SRM can swap in its own drawings (see "Use your own drawings").</p>
+  <div class="tape" aria-hidden="true"></div>
+  <nav aria-label="Box contents">
+    <div class="grp"><a href="#start">1. Start here</a><a href="#investigate">2. Investigate</a><a href="#drawings">3. Drawings</a><a href="#tq">4. Write a TQ</a><a href="#extra">5. Extra challenge</a><a href="#portfolio">6. My portfolio</a></div>
+    <div class="grp host"><a href="#host">Host guide</a><a href="#answers">Answers</a><a href="#own">Use your own drawings</a></div>
+  </nav>
+</header>
 
-  <!-- INVESTIGATE -->
-  <section class="sheet" data-view="investigate" hidden>
-    <div class="sheet-head"><h2>Investigate</h2><span class="label">Find five clashes in 20 minutes</span></div>
-    <p style="max-width:65ch">The services drawing is laid over the architect's plan. Slide the services layer to fade it in and out, then click wherever two things are in the same place.</p>
-    <div class="tools">
-      <button class="btn primary" type="button" id="start">Start 20-minute timer</button>
-      <label for="opacity" class="label">Services layer</label>
-      <input type="range" id="opacity" min="0" max="100" value="100">
-      <div class="score">
-        <div><span class="label">Found</span><b id="found">0/5</b></div>
-        <div><span class="label">Time left</span><b id="clock">20:00</b></div>
-        <div><span class="label">Misses</span><b id="miss">0</b></div>
-      </div>
-    </div>
-    <div class="legend"><span><i style="background:var(--ink)"></i>Architect's plan</span><span><i style="background:var(--svc)"></i>Services drawing</span><span>Grid: A–D across, 1–4 down</span></div>
-    <div class="drawing"><svg id="overlay" viewBox="0 0 700 560" role="img" aria-label="Architectural plan of a single-bed delivery room with the services drawing laid over it"></svg></div>
-    <p class="msg" id="msg" aria-live="polite"></p>
-    <ol class="found-list" id="foundlist"></ol>
-  </section>
+<style>
+.sheet{background:var(--sheet);border:1px solid var(--line);padding:26px clamp(16px,4vw,36px);display:grid;gap:22px}
+.sheet-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.person{border:1px solid var(--line);background:var(--soft);padding:14px;display:grid;gap:6px;align-content:start}
+.person b{font:600 1.2rem/1.1 var(--display)}
+.person .sw{height:5px;width:44px}
+.steps{list-style:none;counter-reset:s;padding:0;margin:0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:44px;height:44px;display:grid;place-items:center;background:var(--hivis);color:#26292b;font:700 1.4rem/1 var(--display)}
+dl.words{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:8px 16px;margin:0}
+dl.words dt{font-weight:700}dl.words dd{margin:0}
+@media(max-width:600px){dl.words{grid-template-columns:1fr}dl.words dd{margin-bottom:8px}}
+.callout{border-left:6px solid var(--hivis);background:var(--soft);padding:12px 16px}
+.example{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;align-items:center}
+.example svg{width:100%;height:auto;border:1px solid var(--line);background:var(--sheet)}
+</style>
+<section class="sheet" data-view="start">
+  <div class="sheet-head"><h2>Start here: your mission</h2><span class="label">Read this first, about 5 minutes</span></div>
+  <p style="max-width:68ch">Before a building is built, different experts each draw their own part of it. Sometimes, when their drawings are put together, two things end up in the same place, like a pipe running through a doorway. This is called a <b>clash</b>. Finding clashes on paper is far cheaper than finding them after the walls are built.</p>
+  <p style="max-width:68ch"><b>Today you are the site engineer.</b> Your job is to check the drawings for a hospital delivery room, find the clashes, and send a question to the design team about one of them.</p>
 
-  <!-- DOCUMENTS -->
-  <section class="sheet" data-view="documents" hidden>
-    <div class="sheet-head"><h2>Documents</h2><span class="label">Illustrative: replace with the project's own</span></div>
-    <div class="cols">
-      <div style="display:grid;gap:8px">
-        <h3>Architectural plan</h3>
-        <p class="hint">Drawn by the architect. Shows walls, doors, window, fittings and furniture.</p>
-        <div class="drawing"><svg id="arch" viewBox="0 0 700 560" role="img" aria-label="Architectural plan of a single-bed delivery room"></svg></div>
-      </div>
-      <div style="display:grid;gap:8px">
-        <h3>Services drawing</h3>
-        <p class="hint">Drawn by the building services engineer. Shows pipes, ducts, outlets and heating.</p>
-        <div class="drawing"><svg id="svc" viewBox="0 0 700 560" role="img" aria-label="Services drawing of a single-bed delivery room"></svg></div>
-      </div>
+  <div style="display:grid;gap:10px">
+    <h3>The people who drew the room</h3>
+    <div class="people">
+      <div class="person"><span class="sw" style="background:var(--ink)"></span><b>Architect</b><span>Designs the room: walls, doors, windows, fittings and furniture. Drawn in black.</span></div>
+      <div class="person"><span class="sw" style="background:var(--svc)"></span><b>Building services engineer</b><span>Designs everything that runs through the building: water pipes, air ducts, power sockets, lights and medical gases. Drawn in blue.</span></div>
+      <div class="person"><span class="sw" style="background:var(--str)"></span><b>Structural engineer</b><span>Designs the columns and beams that hold the building up. Columns are the dark squares.</span></div>
+      <div class="person"><span class="sw" style="background:var(--red)"></span><b>Site engineer: you</b><span>Checks the drawings before work starts and raises a question when something does not fit.</span></div>
+    </div>
+  </div>
+
+  <div class="example">
+    <svg viewBox="0 0 320 170" role="img" aria-label="Example: a blue pipe drawn across a doorway, circled in red">
+      <path d="M20 40 H130 M200 40 H300" stroke="var(--ink)" stroke-width="8" fill="none"/>
+      <path d="M130 40 A70 70 0 0 1 200 110" stroke="var(--ink)" stroke-dasharray="5 5" fill="none"/>
+      <text x="138" y="30" font-size="13" fill="var(--ink)" font-family="Source Sans 3, Arial">door</text>
+      <path d="M165 10 V160" stroke="var(--svc)" stroke-width="6"/>
+      <text x="175" y="150" font-size="13" fill="var(--svc)" font-family="Source Sans 3, Arial">water pipe</text>
+      <circle cx="165" cy="40" r="28" fill="none" stroke="var(--red)" stroke-width="4"/>
+    </svg>
+    <div style="display:grid;gap:8px">
+      <h3>What a clash looks like</h3>
+      <p>The architect drew a door. The services engineer drew a pipe through the same spot. Nobody could walk through, so the pipe has to move. On your drawings, look for blue items sitting where they should not be.</p>
+    </div>
+  </div>
+
+  <div style="display:grid;gap:10px">
+    <h3>What you will do</h3>
+    <ol class="steps">
+      <li><span><b>Look at the drawings.</b> Open "3. Drawings" and see the two drawings separately. Read the room checklist under them.</span></li>
+      <li><span><b>Investigate.</b> Open "2. Investigate", choose a level, press Start, and find the clashes before the clock runs out. Start with level 1; try level 2 for a bigger challenge. For each one, explain what clashes and why it is a problem before it counts. Use a hint if you are stuck.</span></li>
+      <li><span><b>Write a TQ.</b> Pick one clash and write a technical query to the design manager in "4. Write a TQ".</span></li>
+      <li><span><b>Hear the answer.</b> Your host and the services engineer reply to your TQ, the way they would on a real job.</span></li>
+      <li><span><b>Finished early?</b> Try "5. Extra challenge": rank the clashes by how serious they are and decide who should fix each one.</span></li>
+      <li><span><b>Fill in your portfolio.</b> Note your score, explain your thinking and what you learned in "6. My portfolio".</span></li>
+    </ol>
+  </div>
+
+  <div style="display:grid;gap:10px">
+    <h3>Words you will meet</h3>
+    <dl class="words">
+      <dt>Clash</dt><dd>Two things drawn in the same place, so they cannot both be built.</dd>
+      <dt>Plan</dt><dd>A drawing of a room seen from above, as if the roof were lifted off.</dd>
+      <dt>Services</dt><dd>Pipes, ducts, cables, sockets and lights: everything that makes a room work.</dd>
+      <dt>Duct</dt><dd>A large metal tube that carries fresh air around the building.</dd>
+      <dt>Column</dt><dd>An upright post that holds the building up. You cannot cut through it.</dd>
+      <dt>Grid</dt><dd>Letters across the top (A to D) and numbers down the side (1 to 4), used like a map to say where something is, for example "D2".</dd>
+      <dt>Room checklist</dt><dd>A list of what the room must have and where. On real projects this is called a room data sheet.</dd>
+      <dt>Design manager</dt><dd>The person at the main contractor who makes sure all the designers' drawings work together, and answers questions from site.</dd>
+      <dt>TQ</dt><dd>Short for technical query: a written question sent to the design team when the drawings do not work.</dd>
+    </dl>
+  </div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.btn{font:600 1rem/1 var(--body);min-height:44px;padding:10px 16px;border:2px solid var(--ink);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--red);border-color:var(--red);color:var(--red-ink)}
+.score{display:flex;gap:12px;flex-wrap:wrap}
+.score div{border:1px solid var(--line);padding:8px 12px;background:var(--soft);display:grid;gap:2px;min-width:100px}
+.score b{font:600 1.6rem/1 var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.drawing{border:1px solid var(--line);background:var(--sheet);overflow-x:auto}
+.drawing svg{display:block;width:100%;min-width:520px;height:auto}
+#overlay,#setsvg{cursor:crosshair}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.92rem;color:var(--muted)}
+.legend i{display:inline-block;width:22px;height:5px;vertical-align:middle;margin-right:6px}
+.legend i.sq{width:12px;height:12px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:6px 14px;border:1px solid var(--line);background:var(--soft);padding:10px 12px}
+.key h4{grid-column:1/-1;margin:0;font:700 1rem/1.2 var(--body)}
+.key span{display:flex;align-items:center;gap:8px;font-size:.95rem}
+.key svg{width:40px;height:26px;flex:none}
+.example-tq summary{cursor:pointer;font-weight:700;color:var(--red);min-height:44px;display:flex;align-items:center}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.lvl{display:grid;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--soft);border:2px solid var(--line);padding:12px 14px;cursor:pointer;min-height:44px}
+.lvl span{color:var(--muted);font-size:.95rem}
+.lvl[aria-pressed="true"]{border-color:var(--red);background:var(--sheet)}
+.found-list{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.found-list li{border-left:5px solid var(--red);padding:6px 10px;background:var(--soft)}
+input[type=range]{accent-color:var(--svc);width:180px;min-height:44px}
+.msg{min-height:1.5em;font-weight:700}
+.logbox{border:2px solid var(--red);background:var(--soft);padding:16px;display:grid;gap:12px}
+.imps{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 16px}
+.imps legend{font-weight:700;margin-bottom:6px;padding:0}
+.imps label{display:flex;gap:8px;align-items:center;min-height:44px}
+.imps input,.chk input{width:20px;height:20px;accent-color:var(--red)}
+.found-list .mine{display:block;color:var(--muted);font-size:.95rem}
+.howto{list-style:none;padding:0;margin:0;display:grid;gap:6px;counter-reset:h}
+.howto li{counter-increment:h;padding-left:2em;position:relative}
+.howto li::before{content:counter(h)".";position:absolute;left:0;font-weight:700;color:var(--red)}
+#hintbox{min-height:1.5em}
+</style>
+<section class="sheet" data-view="investigate" hidden>
+  <div class="sheet-head"><h2>Investigate</h2><span class="label" id="inv-sub">Find six clashes in 20 minutes</span></div>
+  <div class="levels" role="group" aria-label="Choose a level">
+    <button class="lvl" type="button" data-lv="room" aria-pressed="true"><b>Level 1: one delivery room</b><span>6 clashes · 20 minutes · start here</span></button>
+    <button class="lvl" type="button" data-lv="wing" aria-pressed="false"><b>Level 2: the maternity wing</b><span>10 clashes · 25 minutes · a whole floor</span></button>
+  </div>
+  <ol class="howto">
+    <li>Press <b>Start</b>. The clock counts down (20 minutes for level 1, 25 for level 2).</li>
+    <li>The blue services drawing sits on top of the architect's plan. Move the slider to fade the blue in and out.</li>
+    <li>Look for blue items sitting on something they should not: a door, a window, a basin, a column.</li>
+    <li>Tap or click the spot. If something is there, a box opens: say what is in the same place, explain why it is a problem, and tick what it could affect. Press <b>Log it</b> and a red circle shows it counts. A grey cross flashes up if there is no clash there. After three misses in a row you get a free hint.</li>
+    <li>Stuck for 5 minutes? Press <b>Hint</b>. Each hint is noted on your score.</li>
+  </ol>
+  <div class="tools">
+    <button class="btn primary" type="button" id="start">Start</button>
+    <button class="btn" type="button" id="hint">Hint</button>
+    <button class="btn" type="button" id="reset">Start again</button>
+    <label for="opacity" class="label">Fade the blue services layer to see the architect's plan underneath</label>
+    <input type="range" id="opacity" min="0" max="100" value="100">
+  </div>
+  <div class="score">
+    <div><span class="label">Found</span><b id="found">0/6</b></div>
+    <div><span class="label">Time left</span><b id="clock">20:00</b></div>
+    <div><span class="label">Hints</span><b id="hints">0</b></div>
+    <div><span class="label">Misses</span><b id="miss">0</b></div>
+  </div>
+  <p class="msg" id="hintbox" aria-live="polite"></p>
+  <div class="key" aria-label="Symbol key"></div>
+  <div class="drawing"><svg id="overlay" viewBox="0 0 700 560" role="img" aria-label="The services drawing laid over the architect's plan of a hospital delivery room"></svg></div>
+  <p class="msg" id="msg" aria-live="polite"></p>
+  <div class="logbox" id="logbox" hidden>
+    <h3 id="log-title">You spotted something</h3>
+    <label class="field"><span>What is in the same place?</span><small>For example: "a blue pipe runs across the door".</small><textarea id="log-what" rows="2"></textarea></label>
+    <label class="field"><span>Why is this a problem?</span><small>Who would it affect, and what would go wrong? Use the room checklist on the Drawings tab.</small><textarea id="log-why" rows="2"></textarea></label>
+    <fieldset class="imps"><legend>What could it affect? Tick all that apply.</legend>
+      <label><input type="checkbox" value="Safety"> Safety</label><label><input type="checkbox" value="Cost"> Cost</label><label><input type="checkbox" value="Time"> Time</label><label><input type="checkbox" value="Quality"> Quality</label><label><input type="checkbox" value="Sustainability"> Sustainability</label>
+    </fieldset>
+    <div class="tools"><button class="btn primary" type="button" id="logit">Log it</button><button class="btn" type="button" id="logcancel">Not sure, look again</button></div>
+    <p class="msg" id="logmsg" aria-live="polite"></p>
+  </div>
+  <ol class="found-list" id="foundlist"></ol>
+  <div class="tools"><button class="btn" type="button" id="toportfolio">Copy my score to my portfolio</button><a class="btn" href="#tq" style="text-decoration:none;display:inline-flex;align-items:center">Next: write a TQ</a></div>
+</section>
+
+<style>
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.98rem}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--ink);color:var(--sheet);font:600 .95rem/1.2 var(--body)}
+td.t{font-family:var(--mono);white-space:nowrap}
+.cap{font-size:.88rem;color:var(--muted);border-top:1px solid var(--line);padding:6px 10px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:700;white-space:normal}.stack td:empty{display:none}}
+</style>
+<section class="sheet" data-view="drawings" hidden>
+  <div class="sheet-head"><h2>The drawings</h2><span class="label">Placeholders for training</span></div>
+  <p style="max-width:68ch">Look at each drawing on its own first. Then read the room checklist: it tells you where things are supposed to go.</p>
+  <div class="key" aria-label="Symbol key"></div>
+  <div class="cols">
+    <div style="display:grid;gap:8px">
+      <h3>Architect's plan</h3>
+      <p class="hint">Walls, doors, the window, the bed, the basin and the en-suite bathroom. The dark squares are columns.</p>
+      <div class="drawing"><svg id="arch" viewBox="0 0 700 560" role="img" aria-label="Architect's plan of a hospital delivery room"></svg><div class="cap">Placeholder drawing · not to scale · no real project information</div></div>
     </div>
     <div style="display:grid;gap:8px">
-      <h3>Room data sheet extract</h3>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Item</th><th>Requirement</th></tr></thead>
-        <tbody>
-          <tr><td>Medical gas outlets (O₂, vacuum, medical air)</td><td>On the bed-head wall, within reach of the bed</td></tr>
-          <tr><td>Clinical wash-hand basin</td><td>Near the room door; keep the area around it clear of electrical outlets</td></tr>
-          <tr><td>Doors</td><td>Clear openings, nothing fixed across them; wide enough for a bed</td></tr>
-          <tr><td>Window</td><td>Openable; nothing fixed across the opening</td></tr>
-          <tr><td>Ventilation</td><td>Supply duct in the ceiling void</td></tr>
-        </tbody>
-      </table></div>
-      <p class="hint">Simplified for this activity.</p>
+      <h3>Services drawing</h3>
+      <p class="hint">Pipes, the air duct, sockets, lights and medical gas outlets, with the columns shown in grey so you can see where the structure is.</p>
+      <div class="drawing"><svg id="svc" viewBox="0 0 700 560" role="img" aria-label="Services drawing of a hospital delivery room"></svg><div class="cap">Placeholder drawing · not to scale · no real project information</div></div>
     </div>
-  </section>
-
-  <!-- TQ -->
-  <section class="sheet" data-view="tq" hidden>
-    <div class="sheet-head"><h2>Technical query (TQ)</h2><span class="label">Pick one clash</span></div>
-    <form class="form-grid" id="tqform">
-      <label>TQ number<input type="text" id="tq-no" value="TQ-001"></label>
-      <label>Raised by<input type="text" id="tq-by" placeholder="Your name, site engineer"></label>
-      <label>To<input type="text" id="tq-to" value="Design manager"></label>
-      <label>Drawings<input type="text" id="tq-dwg" value="Architectural plan; services drawing"></label>
-      <label>Location (grid)<input type="text" id="tq-loc" placeholder="For example C4"></label>
-      <label>Answer needed by<input type="text" id="tq-date" placeholder="Date"></label>
-    </form>
-    <div style="display:grid;gap:8px">
-      <label class="label" for="tq-q">The problem</label>
-      <textarea id="tq-q" placeholder="What is in the same place, and why it matters"></textarea>
-      <label class="label" for="tq-s">Suggested solution</label>
-      <textarea id="tq-s" placeholder="What could be moved, and where"></textarea>
-    </div>
-    <div class="tools">
-      <button class="btn" type="button" id="copytq">Copy TQ text</button>
-      <span class="hint" id="copymsg" aria-live="polite"></span>
-    </div>
-    <textarea id="tqout" readonly hidden style="min-height:150px"></textarea>
-  </section>
-
-  <!-- ANSWERS -->
-  <section class="sheet" data-view="answers" hidden>
-    <div class="sheet-head"><h2>Answer sheet</h2><span class="label">For the host</span></div>
-    <div class="table-wrap"><table>
-      <thead><tr><th>#</th><th>Clash</th><th>Grid</th><th>Why it matters</th><th>Likely fix</th></tr></thead>
-      <tbody id="anstable"></tbody>
+  </div>
+  <div style="display:grid;gap:8px">
+    <h3>Room checklist</h3>
+    <div class="table-wrap"><table class="stack">
+      <thead><tr><th>Item</th><th>Where it must go</th></tr></thead>
+      <tbody>
+        <tr><td>Medical gas outlets (oxygen, suction, medical air)</td><td>On the wall behind the bed (the bed-head wall), so staff can reach them</td></tr>
+        <tr><td>Clinical wash-hand basin</td><td>Near the main door. No electrical sockets next to it</td></tr>
+        <tr><td>Doors</td><td>Kept completely clear, wide enough to wheel a bed through</td></tr>
+        <tr><td>Window</td><td>Nothing fixed across it, so it can open and let light in</td></tr>
+        <tr><td>Air duct</td><td>In the space above the ceiling, away from windows</td></tr>
+        <tr><td>Columns</td><td>Never cut or drilled. Pipes and ducts go around them</td></tr>
+        <tr class="wingrow" hidden><td>Escape stair</td><td>Kept completely clear, so people can get out in a fire</td></tr>
+        <tr class="wingrow" hidden><td>Electrical panels</td><td>Never in toilets or wet rooms; easy to reach for maintenance</td></tr>
+        <tr class="wingrow" hidden><td>Plant room doors</td><td>Kept clear, so engineers can get in to maintain equipment</td></tr>
+      </tbody>
     </table></div>
-    <div class="callout"><b>Who does what:</b> on site, the site engineer spots the problem and raises the TQ. The design manager passes it to the right designer (here the building services engineer), gets an answer and issues a revised drawing. The QS checks whether the change costs money.</div>
-  </section>
+  </div>
+</section>
 
-  <!-- PORTFOLIO -->
-  <section class="sheet" data-view="portfolio" hidden>
-    <div class="sheet-head"><h2>Portfolio page</h2><span class="label">Student keeps this</span></div>
-    <div class="cols">
-      <div style="display:grid;gap:12px">
-        <label class="label" for="pf-score">My score</label>
-        <input type="text" id="pf-score" placeholder="Clashes found and time taken">
-        <label class="label" for="pf-1">The clash I wrote a TQ for, and why I chose it</label>
-        <textarea id="pf-1"></textarea>
-      </div>
-      <div style="display:grid;gap:12px">
-        <label class="label" for="pf-2">What I learned about how designers and site teams work together</label>
-        <textarea id="pf-2"></textarea>
-        <label class="label" for="pf-3">Roles I worked with today</label>
-        <input type="text" id="pf-3" value="Design manager, building services engineer, site engineer">
-      </div>
+<style>
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 16px}
+.field{display:grid;gap:4px}
+.field>span{font-weight:700}
+.field small{color:var(--muted);font-size:.88rem}
+input[type=text],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--sheet);border:1px solid var(--line);padding:10px;width:100%;min-height:44px}
+textarea{min-height:96px;resize:vertical}
+</style>
+<section class="sheet" data-view="tq" hidden>
+  <div class="sheet-head"><h2>Write a technical query (TQ)</h2><span class="label">About 15 minutes</span></div>
+  <p style="max-width:68ch">A TQ is how a site engineer tells the design team "this does not work, please tell us what to do". Keep it short and clear, so someone who is not in the room understands it.</p>
+  <label class="field"><span>1. Pick one of the clashes you found</span><small>This fills in where it is and what is in the same place. You write the rest.</small>
+    <select id="tq-pick"><option value="">Find a clash first, or type your own below</option></select></label>
+  <div class="form-grid">
+    <label class="field"><span>TQ number</span><input type="text" id="tq-no" value="TQ-001"></label>
+    <label class="field"><span>From</span><input type="text" id="tq-by" placeholder="Your first name, site engineer"></label>
+    <label class="field"><span>To</span><input type="text" id="tq-to" value="Design manager"></label>
+    <label class="field"><span>Where (grid)</span><input type="text" id="tq-loc" placeholder="For example D2"></label>
+    <label class="field"><span>Answer needed by</span><small>Work in that area may have to stop until the design team replies, so give a date. Five working days is usual.</small><input type="text" id="tq-date" placeholder="For example Friday"></label>
+  </div>
+  <details class="example-tq"><summary>See a worked example first</summary>
+    <div class="callout" style="display:grid;gap:6px;margin-top:8px">
+      <p><b>TQ-000 · From:</b> site engineer · <b>To:</b> design manager · <b>Where:</b> corridor, grid B3 · <b>Answer needed by:</b> next Monday</p>
+      <p><b>What is in the same place?</b> On the services drawing, a ceiling light is in the same place as a fire door on the architect's plan.</p>
+      <p><b>Why is this a problem?</b> The door would hit the light every time it opens, and a damaged fire door may not stop smoke in a fire.</p>
+      <p><b>What could fix it?</b> Could the light be moved 1 metre along the corridor, clear of the door?</p>
+      <p><b>Who should change their drawing?</b> Building services engineer.</p>
     </div>
-    <div class="sign"><div>Student name</div><div>Host signature</div><div>Date</div></div>
-  </section>
+  </details>
+  <label class="field"><span>2. What is in the same place?</span><small>Say what is clashing and where. Start with: "On the services drawing, the … is in the same place as the … on the architect's plan."</small><textarea id="tq-what" placeholder="What is clashing? Where is it?"></textarea></label>
+  <label class="field"><span>3. Why is this a problem?</span><small>What happens if it is not fixed? Think about who uses the room: patients, midwives, cleaners. Check the room checklist.</small><textarea id="tq-why" placeholder="What would go wrong if nobody fixed it?"></textarea></label>
+  <label class="field"><span>4. What could fix it?</span><small>Start with: "Could the … be moved to …?"</small><textarea id="tq-fix"></textarea></label>
+  <label class="field"><span>5. Who should change their drawing?</span><small>The design manager receives your TQ and passes it to the right designer.</small>
+    <select id="tq-fixer"><option value="">Choose one</option><option>Architect</option><option>Building services engineer</option><option>Structural engineer</option></select></label>
+  <div class="tools"><button class="btn primary" type="button" id="copytq">Copy my TQ</button><button class="btn" type="button" id="tq2pf">Add my TQ to my portfolio</button><span class="hint" id="copymsg" aria-live="polite"></span></div>
+  <div class="callout"><b>What happens next:</b> add your TQ to your portfolio, then show it to your host. Your host answers it as the design manager would on a real job.</div>
+  <textarea id="tqout" readonly hidden style="min-height:180px"></textarea>
+</section>
+
+<section class="sheet" data-view="extra" hidden>
+  <div class="sheet-head"><h2>Extra challenge</h2><span class="label">If you finish early, about 15 minutes</span></div>
+  <p style="max-width:68ch">On a real job there is not time to fix everything at once. Decide which clashes are most serious, and who should fix each one. There is no single right order: what matters is that you can explain your reasons.</p>
+  <div class="table-wrap"><table class="stack">
+    <thead><tr><th>Clash you found</th><th>How serious? (1 = most)</th><th>Who should fix it?</th><th>Check</th></tr></thead>
+    <tbody id="extbody"></tbody>
+  </table></div>
+  <label class="field"><span>Why did you put your number 1 first?</span><textarea id="ext-why"></textarea></label>
+  <label class="field"><span>Which mattered most in your ranking: safety, cost, time, quality or sustainability? Why?</span><textarea id="ext-imp"></textarea></label>
+  <div class="tools"><button class="btn primary" type="button" id="extcheck">Check who fixes it</button><span class="hint" id="extmsg" aria-live="polite"></span></div>
+</section>
+
+<style>
+.sign{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px}
+.sign div{border-bottom:1px solid var(--ink);padding-top:28px;font-size:.9rem;color:var(--muted)}
+</style>
+<section class="sheet" data-view="portfolio" hidden>
+  <div class="sheet-head"><h2>My portfolio</h2><span class="label">You keep this</span></div>
+  <div class="cols">
+    <div style="display:grid;gap:12px">
+      <label class="field"><span>My score</span><input type="text" id="pf-score" placeholder="Clashes found, time, hints"></label>
+      <label class="field"><span>The clash I wrote a TQ about, and why I picked it</span><textarea id="pf-1"></textarea></label>
+      <label class="field"><span>My TQ</span><textarea id="pf-tq" style="min-height:140px"></textarea></label>
+    </div>
+    <div style="display:grid;gap:12px">
+      <label class="field"><span>One thing I learned about how designers and site teams work together</span><textarea id="pf-2"></textarea></label>
+      <label class="field"><span>How did I check each clash was real before logging it?</span><small>A quick sense check often catches mistakes that detailed work misses.</small><textarea id="pf-4"></textarea></label>
+      <label class="field"><span>If a computer program or AI found these clashes for me, what would I still need to check myself?</span><textarea id="pf-5"></textarea></label>
+      <label class="field"><span>Roles I met today</span><input type="text" id="pf-3" value="Design manager, building services engineer, site engineer"></label>
+    </div>
+  </div>
+  <div class="sign"><div>Student name</div><div>Host signature</div><div>Date</div></div>
+</section>
+
+<section class="sheet" data-view="host" hidden>
+  <div class="sheet-head"><h2>Host guide</h2><span class="label">Read in 3 minutes</span></div>
+  <p style="max-width:68ch"><b>Aim:</b> the student learns why drawings from different designers have to be checked together, how to read a plan and a services drawing side by side, and how a TQ moves a problem from site to the design team. No construction knowledge is assumed: the "Start here" tab explains every word they need.</p>
+  <div class="cols">
+    <div style="display:grid;gap:10px"><h3>Before the session</h3>
+      <ul style="margin:0;padding-left:1.2em;display:grid;gap:6px">
+        <li>Book 60 minutes, plus 10 minutes of a building services engineer at the end if you can.</li>
+        <li>Open this box on a laptop or tablet for the student.</li>
+        <li>Read the "Answers" tab for the level you will use (choose the level on the Investigate tab).</li>
+        <li>Optional: swap in your project's drawings ("Use your own drawings").</li>
+        <li>No spare device? Use the printable A4 pack, which has the same steps, drawings and forms.</li>
+        <li>The student can work alone while you attend to other duties, then you review it together.</li>
+      </ul></div>
+    <div style="display:grid;gap:10px"><h3>Three questions to ask</h3>
+      <ol style="margin:0;padding-left:1.2em;display:grid;gap:6px">
+        <li>Why do two experts end up drawing things in the same place?</li>
+        <li>What would happen if nobody spotted this until the wall was built?</li>
+        <li>Who should answer your TQ, and how quickly?</li>
+      </ol></div>
+  </div>
+  <div style="display:grid;gap:10px"><h3>Run sheet</h3>
+    <div class="table-wrap"><table class="stack">
+      <thead><tr><th>Time</th><th>What happens</th><th>You do</th></tr></thead>
+      <tbody>
+        <tr><td class="t">0:00–0:10</td><td>Start here</td><td>Student reads the mission. Introduce yourself and your role, and show the example clash</td></tr>
+        <tr><td class="t">0:10–0:30</td><td>Investigate</td><td>Student presses Start and hunts for 20 minutes, explaining each clash before it counts. Point them to the Hint button only if they are stuck. It is fine if this overruns</td></tr>
+        <tr><td class="t">0:30–0:45</td><td>Write a TQ</td><td>Student picks one clash and fills in the TQ form</td></tr>
+        <tr><td class="t">0:45–0:55</td><td>Answer the TQ</td><td>You and the services engineer reply as you would on a real job. Explain who changes the drawing and whether it costs money</td></tr>
+        <tr><td class="t">0:55–1:00</td><td>Portfolio</td><td>Student completes the portfolio page; you sign it. If they finish early, give them the Extra challenge, which adds about 15 minutes</td></tr>
+      </tbody>
+    </table></div></div>
+</section>
+
+<section class="sheet" data-view="answers" hidden>
+  <div class="sheet-head"><h2>Answers</h2><span class="label">For the host only</span></div>
+  <div class="table-wrap"><table class="stack">
+    <thead><tr><th>#</th><th>Clash</th><th>Grid</th><th>Why it matters</th><th>Affects</th><th>Who fixes</th><th>Likely fix</th></tr></thead>
+    <tbody id="anstable"></tbody>
+  </table></div>
+  <div class="callout" id="rankroom"><b>Ranking (extra challenge):</b> there is no single right order. A strong answer puts the pipe through the column first (structure cannot be cut, and a late fix means redesign and delay), then the medical gas outlets and the socket by the basin (patient and electrical safety). Reward clear reasons over the "right" order.</div>
+  <div class="callout" id="rankwing" hidden><b>Ranking, level 2:</b> a strong answer puts the waste pipe across the escape stair and the two column clashes first (life safety and structure), then the distribution board in the WC, the medical gas outlets and the socket by the basin. Reward clear reasons over the "right" order.</div>
+  <div class="callout"><b>Who does what:</b> on site, the site engineer spots the problem and raises the TQ. The design manager passes it to the right designer (here the building services engineer or structural engineer), gets an answer and issues a revised drawing. The quantity surveyor checks whether the change costs money.</div>
+</section>
+
+<style>
+.uploads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.upf>span{font-weight:700}
+.uprow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-start}
+.uprow input[type=file]{width:auto;max-width:100%;min-height:44px;cursor:pointer}
+.pt{display:grid;grid-template-columns:2.2em minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}
+.pt b{font-family:var(--mono);color:var(--red)}
+@media(max-width:600px){.pt{grid-template-columns:2.2em minmax(0,1fr)}.pt input:last-child{grid-column:2}}
+</style>
+<section class="sheet" data-view="own" hidden>
+  <div class="sheet-head"><h2>Use your own drawings</h2><span class="label">For SRM project teams</span></div>
+  <p style="max-width:68ch">The box works with any project. Choose one room, prepare two drawings, and mark the clashes the student should find.</p>
+  <ol class="steps">
+    <li><span><b>Choose one room</b> or a small part of the building that the student can visit on site.</span></li>
+    <li><span><b>Export two images</b> (PNG or JPEG) at the same size and position: the architectural plan, and the services drawing with the structure shown.</span></li>
+    <li><span><b>Remove sensitive details:</b> company names, drawing numbers, title blocks and any cost information.</span></li>
+    <li><span><b>Pick four to six clashes.</b> Use real ones from a past clash report, or edit the services drawing to plant some.</span></li>
+    <li><span><b>Load and mark them below,</b> then press "Use these in Investigate". The student plays exactly as with the built-in drawings.</span></li>
+  </ol>
+  <div class="uploads">
+    <div class="field upf"><span id="lab-arch">Architectural plan image</span><div class="uprow"><input type="file" id="up-arch" accept="image/png,image/jpeg" aria-labelledby="lab-arch"><button class="btn" type="button" id="rm-arch" hidden>Remove</button></div></div>
+    <div class="field upf"><span id="lab-svc">Services drawing image</span><div class="uprow"><input type="file" id="up-svc" accept="image/png,image/jpeg" aria-labelledby="lab-svc"><button class="btn" type="button" id="rm-svc" hidden>Remove</button></div></div>
+  </div>
+  <p class="hint">Click on the drawing below to mark each clash, then name it. Your drawings stay in this browser and last until the page is closed.</p>
+  <div class="drawing"><svg id="setsvg" viewBox="0 0 700 560" role="img" aria-label="Your drawings, for marking clashes"></svg></div>
+  <div id="ptlist" style="display:grid;gap:8px"></div>
+  <div class="tools">
+    <button class="btn primary" type="button" id="usecustom">Use these in Investigate</button>
+    <button class="btn" type="button" id="clearpts">Clear marks</button>
+    <button class="btn" type="button" id="builtin">Back to the built-in drawings</button>
+    <span class="hint" id="ownmsg" aria-live="polite"></span>
+  </div>
+</section>
+
 </div>
 
 <script>
-const F = 'font-family="Source Sans 3, Arial, sans-serif"';
-const M = 'font-family="IBM Plex Mono, monospace"';
-const GRID = `<g>
-  ${[80,260,440,620].map((x,i)=>`<line x1="${x}" y1="22" x2="${x}" y2="538" stroke="var(--grid)" stroke-dasharray="6 6"/><text x="${x-5}" y="16" ${M} font-size="13" fill="var(--muted)">${'ABCD'[i]}</text>`).join('')}
-  ${[60,207,353,500].map((y,i)=>`<line x1="40" y1="${y}" x2="660" y2="${y}" stroke="var(--grid)" stroke-dasharray="6 6"/><text x="20" y="${y+5}" ${M} font-size="13" fill="var(--muted)">${i+1}</text>`).join('')}
+{
+const F='font-family="Source Sans 3, Arial, sans-serif"', M='font-family="IBM Plex Mono, monospace"';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const GRID=`<g>${[80,260,440,620].map((x,i)=>`<line x1="${x}" y1="22" x2="${x}" y2="538" stroke="var(--grid)" stroke-dasharray="6 6"/><text x="${x-5}" y="16" ${M} font-size="14" fill="var(--muted)">${'ABCD'[i]}</text>`).join('')}${[60,207,353,500].map((y,i)=>`<line x1="40" y1="${y}" x2="660" y2="${y}" stroke="var(--grid)" stroke-dasharray="6 6"/><text x="20" y="${y+5}" ${M} font-size="14" fill="var(--muted)">${i+1}</text>`).join('')}</g>`;
+const COLS=[[80,60],[440,60],[620,60],[620,207],[80,500],[260,500]];
+const colsAt=(fill,op,cols=COLS)=>`<g>${cols.map(([x,y])=>`<rect x="${x-14}" y="${y-14}" width="28" height="28" fill="${fill}" fill-opacity="${op}"/><path d="M${x-14} ${y-14} L${x+14} ${y+14}" stroke="var(--sheet)" stroke-width="1.5"/>`).join('')}</g>`;
+const ARCH=`<g fill="none" stroke="var(--ink)">
+<path d="M80 60 H620 V500 H500 M380 500 H80 V380 M80 180 V60" stroke-width="8"/>
+<line x1="72" y1="180" x2="72" y2="380" stroke-width="2"/><line x1="80" y1="180" x2="80" y2="380" stroke-width="2"/><line x1="88" y1="180" x2="88" y2="380" stroke-width="2"/>
+<text x="96" y="176" ${F} font-size="14" fill="var(--ink)" stroke="none">window</text>
+<line x1="380" y1="500" x2="380" y2="380" stroke-width="3"/><path d="M380 380 A120 120 0 0 1 500 500" stroke-dasharray="5 5" stroke-width="1.5"/>
+<text x="318" y="530" ${F} font-size="14" fill="var(--ink)" stroke="none">main door</text>
+<path d="M440 60 V220 H470 M540 220 H606" stroke-width="6"/>
+<line x1="540" y1="220" x2="540" y2="290" stroke-width="2.5"/><path d="M540 290 A70 70 0 0 1 470 220" stroke-dasharray="5 5" stroke-width="1.5"/>
+<text x="452" y="140" ${F} font-size="15" font-weight="700" fill="var(--ink)" stroke="none">EN-SUITE</text>
+<rect x="455" y="76" width="44" height="30" rx="8" stroke-width="2"/><text x="458" y="122" ${F} font-size="12" fill="var(--ink)" stroke="none">basin</text>
+<rect x="540" y="76" width="34" height="46" rx="10" stroke-width="2"/><text x="546" y="138" ${F} font-size="12" fill="var(--ink)" stroke="none">WC</text>
+<rect x="530" y="150" width="66" height="62" stroke-width="2"/><text x="540" y="186" ${F} font-size="12" fill="var(--ink)" stroke="none">shower</text>
+<rect x="200" y="78" width="100" height="196" rx="6" stroke-width="2"/><rect x="200" y="78" width="100" height="34" stroke-width="1.5"/>
+<text x="230" y="200" ${F} font-size="15" font-weight="700" fill="var(--ink)" stroke="none">BED</text>
+<rect x="180" y="66" width="140" height="8" fill="var(--ink)" stroke="none"/><text x="330" y="78" ${F} font-size="13" fill="var(--ink)" stroke="none">bed-head wall</text>
+<rect x="540" y="462" width="56" height="32" rx="6" stroke-width="2"/><text x="470" y="456" ${F} font-size="13" fill="var(--ink)" stroke="none">wash-hand basin</text>
+<rect x="100" y="400" width="110" height="88" stroke-dasharray="4 4" stroke-width="1.5"/><text x="108" y="448" ${F} font-size="13" fill="var(--ink)" stroke="none">baby care area</text>
+<rect x="572" y="270" width="32" height="150" stroke-width="2"/><text x="588" y="345" ${F} font-size="13" fill="var(--ink)" stroke="none" text-anchor="middle" transform="rotate(-90 588 345)">worktop</text>
 </g>`;
-const ARCH = `<g fill="none" stroke="var(--ink)">
-  <!-- outer walls with openings: window A2-A3 (y180-380), main door x380-500 -->
-  <path d="M80 60 H620 V500 H500 M380 500 H80 V380 M80 180 V60" stroke-width="8"/>
-  <line x1="80" y1="180" x2="80" y2="380" stroke-width="2"/><line x1="72" y1="180" x2="72" y2="380" stroke-width="2"/><line x1="88" y1="180" x2="88" y2="380" stroke-width="2"/>
-  <text x="96" y="176" ${F} font-size="13" fill="var(--ink)" stroke="none">window</text>
-  <!-- main door -->
-  <line x1="380" y1="500" x2="380" y2="380" stroke-width="3"/><path d="M380 380 A120 120 0 0 1 500 500" stroke-dasharray="5 5" stroke-width="1.5"/>
-  <text x="320" y="530" ${F} font-size="13" fill="var(--ink)" stroke="none">main door</text>
-  <!-- en-suite -->
-  <path d="M440 60 V220 H470 M540 220 H620" stroke-width="6"/>
-  <line x1="540" y1="220" x2="540" y2="290" stroke-width="2.5"/><path d="M540 290 A70 70 0 0 1 470 220" stroke-dasharray="5 5" stroke-width="1.5"/>
-  <text x="470" y="132" ${F} font-size="14" font-weight="700" fill="var(--ink)" stroke="none">EN-SUITE</text>
-  <rect x="455" y="72" width="44" height="30" rx="8" stroke-width="2"/><text x="458" y="118" ${F} font-size="11" fill="var(--ink)" stroke="none">basin</text>
-  <rect x="566" y="70" width="34" height="46" rx="10" stroke-width="2"/><text x="572" y="132" ${F} font-size="11" fill="var(--ink)" stroke="none">WC</text>
-  <rect x="548" y="150" width="66" height="64" stroke-width="2"/><text x="556" y="188" ${F} font-size="11" fill="var(--ink)" stroke="none">shower</text>
-  <!-- bed and bed-head -->
-  <rect x="200" y="74" width="100" height="200" rx="6" stroke-width="2"/><rect x="200" y="74" width="100" height="34" stroke-width="1.5"/>
-  <text x="222" y="200" ${F} font-size="14" font-weight="700" fill="var(--ink)" stroke="none">BED</text>
-  <rect x="180" y="62" width="140" height="8" fill="var(--ink)" stroke="none"/><text x="186" y="56" ${F} font-size="12" fill="var(--ink)" stroke="none">bed-head wall</text>
-  <!-- clinical wash-hand basin -->
-  <rect x="556" y="462" width="56" height="32" rx="6" stroke-width="2"/><text x="500" y="456" ${F} font-size="12" fill="var(--ink)" stroke="none">wash-hand basin</text>
-  <!-- resuscitaire bay -->
-  <rect x="96" y="400" width="110" height="90" stroke-dasharray="4 4" stroke-width="1.5"/><text x="104" y="450" ${F} font-size="12" fill="var(--ink)" stroke="none">baby resus bay</text>
-  <!-- worktop -->
-  <rect x="588" y="270" width="28" height="150" stroke-width="2"/><text x="560" y="350" ${F} font-size="12" fill="var(--ink)" stroke="none" transform="rotate(-90 575 350)">worktop</text>
+const SVC=`<g stroke="var(--svc)" fill="none">
+${[208,226,274,292].map(x=>`<circle cx="${x}" cy="88" r="5" stroke-width="2"/>`).join('')}<text x="232" y="132" ${F} font-size="12" fill="var(--svc)" stroke="none">sockets</text>
+${[300,330,360].map(y=>`<circle cx="100" cy="${y}" r="7" stroke-width="2.5"/>`).join('')}<text x="114" y="334" ${F} font-size="13" fill="var(--svc)" stroke="none">medical gas outlets</text>
+<rect x="50" y="190" width="300" height="22" stroke-width="2"/><text x="130" y="205" ${F} font-size="13" fill="var(--svc)" stroke="none">air duct</text>
+<rect x="350" y="186" width="30" height="30" stroke-width="2"/><path d="M350 186 L380 216 M380 186 L350 216" stroke-width="1"/>
+<path d="M612 110 V292 H600 V462" stroke-width="3" stroke-dasharray="10 4"/><text x="634" y="140" ${F} font-size="12" fill="var(--svc)" stroke="none">cold</text><text x="634" y="154" ${F} font-size="12" fill="var(--svc)" stroke="none">water</text>
+<circle cx="568" cy="486" r="7" stroke-width="2.5"/><path d="M563 486 H573 M568 481 V491" stroke-width="2"/>
+<path d="M478 214 L440 540" stroke-width="5"/><text x="404" y="330" ${F} font-size="13" fill="var(--svc)" stroke="none">waste pipe</text>
+<rect x="470" y="214" width="70" height="12" fill="var(--svc)" fill-opacity=".25" stroke-width="2"/><text x="482" y="246" ${F} font-size="12" fill="var(--svc)" stroke="none">radiator</text>
+${[[250,330],[330,420],[520,400]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" stroke-width="1.5"/><path d="M${x-7} ${y-7} L${x+7} ${y+7} M${x+7} ${y-7} L${x-7} ${y+7}" stroke-width="1"/>`).join('')}
 </g>`;
-const SVC = `<g stroke="var(--svc)" fill="none">
-  <!-- correct outlets at bed-head -->
-  ${[205,225,275,295].map(x=>`<circle cx="${x}" cy="82" r="5" stroke-width="2"/>`).join('')}
-  <text x="236" y="98" ${F} font-size="11" fill="var(--svc)" stroke="none">sockets</text>
-  <!-- C2: medical gas outlets in window -->
-  ${[300,330,360].map(y=>`<circle cx="98" cy="${y}" r="7" stroke-width="2.5"/>`).join('')}
-  <text x="110" y="334" ${F} font-size="12" fill="var(--svc)" stroke="none">O₂ / vacuum / air</text>
-  <!-- C4: supply duct across window head -->
-  <rect x="50" y="190" width="300" height="22" stroke-width="2"/><text x="120" y="205" ${F} font-size="12" fill="var(--svc)" stroke="none">supply duct</text>
-  <rect x="350" y="186" width="30" height="30" stroke-width="2"/><path d="M350 186 L380 216 M380 186 L350 216" stroke-width="1"/>
-  <!-- cold water to basin -->
-  <path d="M620 300 H600 V462" stroke-width="2" stroke-dasharray="10 4"/>
-  <!-- C3: socket behind wash-hand basin -->
-  <circle cx="584" cy="486" r="7" stroke-width="2.5"/><path d="M579 486 H589 M584 481 V491" stroke-width="2"/>
-  <!-- C1: waste pipe through main door opening -->
-  <path d="M478 214 L440 540" stroke-width="5"/><text x="470" y="320" ${F} font-size="12" fill="var(--svc)" stroke="none">100 mm waste</text>
-  <!-- C5: radiator across en-suite doorway -->
-  <rect x="470" y="214" width="70" height="12" fill="var(--svc)" fill-opacity=".25" stroke-width="2"/><text x="490" y="244" ${F} font-size="11" fill="var(--svc)" stroke="none">radiator</text>
-  <!-- lights -->
-  ${[[250,330],[400,300],[520,400]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" stroke-width="1.5"/><path d="M${x-7} ${y-7} L${x+7} ${y+7} M${x+7} ${y-7} L${x-7} ${y+7}" stroke-width="1"/>`).join('')}
-</g>`;
-const CL = [
-  {x:446,y:500,r:38,name:'Waste pipe runs through the main door opening',grid:'C4',why:'A pipe in the doorway would sit under the door or in the floor where a bed and trolleys pass',fix:'Reroute the waste inside the en-suite wall or riser'},
-  {x:98,y:330,r:46,name:'Medical gas outlets are in the window opening',grid:'A2–A3',why:'Outlets cannot go in glazing, and the room data sheet puts them on the bed-head wall',fix:'Move the outlets to the bed-head wall beside the bed'},
-  {x:584,y:484,r:30,name:'Electrical socket sits behind the wash-hand basin',grid:'D4',why:'Electrical outlets must be kept clear of basins and splashing water',fix:'Move the socket along the wall, away from the basin'},
-  {x:80,y:201,r:32,name:'Supply duct crosses the window head',grid:'A1–A2',why:'The duct would block the top of the window; it belongs in the ceiling void',fix:'Reroute the duct across the ceiling, clear of the window'},
-  {x:505,y:220,r:36,name:'Radiator is fixed across the en-suite doorway',grid:'C1–D1',why:'Nobody could get into the en-suite',fix:'Move the radiator to a clear stretch of wall'}
+const BUILT=[
+ {x:446,y:500,r:38,segs:[[459,372,441,540]],name:'The waste pipe runs across the main door',grid:'C4',what:"On the services drawing, the waste pipe runs through the main door opening on the architect's plan.",hint:'Look at the main door. Is anything blue running across the doorway?',why:'Beds and trolleys must pass through; a pipe here would sit under the door or block it',fix:'Run the waste pipe inside the en-suite wall instead',imp:'Safety, time, cost',fixer:'Building services engineer'},
+ {x:100,y:330,r:46,name:'The medical gas outlets are in the window',grid:'A2–A3',what:"On the services drawing, the medical gas outlets are in the same place as the window on the architect's plan.",hint:'Look at the window on the left wall. What blue items are sitting in it?',why:'Outlets cannot be fixed to glass, and the checklist puts them on the wall behind the bed',fix:'Move the outlets to the bed-head wall beside the bed',imp:'Safety, quality',fixer:'Building services engineer'},
+ {x:568,y:484,r:30,name:'A socket is behind the wash-hand basin',grid:'D4',what:"On the services drawing, an electrical socket is in the same place as the wash-hand basin on the architect's plan.",hint:'Water and electricity do not mix. Check near the wash-hand basin.',why:'Sockets must be kept away from basins and splashing water',fix:'Move the socket along the wall, away from the basin',imp:'Safety',fixer:'Building services engineer'},
+ {x:80,y:201,r:32,name:'The air duct crosses the top of the window',grid:'A2',what:"On the services drawing, the air duct crosses the top of the window on the architect's plan.",hint:'Look along the top of the window. Is anything blue crossing it?',why:'It would block the window; the checklist says ducts go above the ceiling, away from windows',fix:'Reroute the duct through the ceiling space, clear of the window',imp:'Quality, sustainability, cost',fixer:'Building services engineer'},
+ {x:505,y:220,r:36,name:'The radiator blocks the en-suite doorway',grid:'C2–D2',what:"On the services drawing, the radiator is fixed across the en-suite doorway on the architect's plan.",hint:'Can you still walk into the en-suite? Check its doorway.',why:'Nobody could get into the en-suite',fix:'Move the radiator to a clear stretch of wall',imp:'Quality, time',fixer:'Building services engineer'},
+ {x:615,y:207,r:26,name:'The cold water pipe goes through a column',grid:'D2',what:"On the services drawing, the cold water pipe runs straight through the column at D2.",hint:'The dark squares are columns that hold the building up. Does any blue line go straight through one?',why:'Columns hold the building up and must not be cut or drilled',fix:'Route the pipe around the column, inside the wall next to it',imp:'Safety, cost, time',fixer:'Structural engineer'}
 ];
-document.getElementById('arch').innerHTML = GRID + ARCH;
-document.getElementById('svc').innerHTML = GRID + SVC;
-const ov = document.getElementById('overlay');
-ov.innerHTML = GRID + ARCH + `<g id="svcl">${SVC}</g><g id="marks"></g>`;
-document.getElementById('opacity').addEventListener('input', e => document.getElementById('svcl').style.opacity = e.target.value/100);
-let found = new Set(), misses = 0, left = 1200, timer = null;
-const $ = id => document.getElementById(id);
-function update(){ $('found').textContent = found.size + '/5'; $('miss').textContent = misses; $('clock').textContent = String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'); }
-$('start').addEventListener('click', () => {
-  if (timer) return; $('start').textContent = 'Timer running';
-  timer = setInterval(() => { left = Math.max(0,left-1); update(); if(!left){clearInterval(timer); $('msg').textContent = 'Time is up. Check the answer sheet with your host.';} }, 1000);
-});
-ov.addEventListener('click', e => {
-  const pt = ov.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
-  const p = pt.matrixTransform(ov.getScreenCTM().inverse());
-  const hit = CL.findIndex(c => Math.hypot(c.x-p.x, c.y-p.y) < c.r);
-  const marks = $('marks');
-  if (hit >= 0 && !found.has(hit)) {
-    found.add(hit); const c = CL[hit];
-    marks.insertAdjacentHTML('beforeend', `<circle cx="${c.x}" cy="${c.y}" r="${c.r-6}" fill="none" stroke="var(--red)" stroke-width="4"/><circle cx="${c.x+c.r-8}" cy="${c.y-c.r+8}" r="13" fill="var(--red)"/><text x="${c.x+c.r-8}" y="${c.y-c.r+13}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="14" fill="var(--red-ink)">${found.size}</text>`);
-    $('foundlist').insertAdjacentHTML('beforeend', `<li><b>${c.name}</b> (grid ${c.grid})</li>`);
-    $('msg').textContent = found.size === 5 ? 'All five found. Now write a TQ for one of them.' : 'Clash found.';
-  } else if (hit < 0) {
-    misses++; marks.insertAdjacentHTML('beforeend', `<path d="M${p.x-6} ${p.y-6} L${p.x+6} ${p.y+6} M${p.x+6} ${p.y-6} L${p.x-6} ${p.y+6}" stroke="var(--muted)" stroke-width="2"/>`);
-    $('msg').textContent = 'No clash there. Keep looking.';
-  }
-  update();
-});
-$('anstable').innerHTML = CL.map((c,i)=>`<tr><td class="t">${i+1}</td><td>${c.name}</td><td class="t">${c.grid}</td><td>${c.why}</td><td>${c.fix}</td></tr>`).join('');
-$('copytq').addEventListener('click', () => {
-  const v = id => $(id).value || '—';
-  const txt = `${v('tq-no')}\nRaised by: ${v('tq-by')}\nTo: ${v('tq-to')}\nDrawings: ${v('tq-dwg')}\nLocation: ${v('tq-loc')}\nAnswer needed by: ${v('tq-date')}\n\nProblem: ${v('tq-q')}\nSuggested solution: ${v('tq-s')}`;
-  const out = $('tqout'); out.value = txt;
-  const fallback = () => { out.hidden = false; out.select(); $('copymsg').textContent = 'Select and copy the text below.'; };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(() => $('copymsg').textContent = 'Copied.', fallback); else fallback();
-});
-const VIEWS = ['box','host','investigate','documents','tq','answers','portfolio'];
-function show(){ const v=(location.hash||'#box').slice(1); const view=VIEWS.includes(v)?v:'box';
+const WGX=[80,288,496,704,912,1120], WGY=[80,330,430,720];
+const WGRID=`<g>${WGX.map((x,i)=>`<line x1="${x}" y1="34" x2="${x}" y2="766" stroke="var(--grid)" stroke-dasharray="7 7"/><text x="${x-6}" y="24" ${M} font-size="20" fill="var(--muted)">${'ABCDEF'[i]}</text>`).join('')}${WGY.map((y,i)=>`<line x1="40" y1="${y}" x2="1160" y2="${y}" stroke="var(--grid)" stroke-dasharray="7 7"/><text x="14" y="${y+7}" ${M} font-size="20" fill="var(--muted)">${i+1}</text>`).join('')}</g>`;
+const WCOLS=[[80,80],[496,80],[912,80],[1120,80],[80,330],[496,330],[912,330],[1120,330],[80,430],[496,430],[912,430],[1120,430],[80,720],[496,720],[704,720],[1120,720]];
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${F} font-size="17" fill="var(--ink)" stroke="none" ${o}>${t}</text>`;
+const TB=(x,y,t)=>`<text x="${x}" y="${y}" ${F} font-size="19" font-weight="700" fill="var(--ink)" stroke="none">${t}</text>`;
+const WIN=(x1,x2,y)=>`<line x1="${x1}" y1="${y-8}" x2="${x2}" y2="${y-8}" stroke-width="2"/><line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-width="2"/><line x1="${x1}" y1="${y+8}" x2="${x2}" y2="${y+8}" stroke-width="2"/>`;
+const DOOR=(x,y,w,dir)=>dir===2?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-w}" stroke-width="3"/><path d="M${x} ${y-w} A${w} ${w} 0 0 0 ${x-w} ${y}" stroke-dasharray="6 6" stroke-width="1.5"/>`:dir>0?`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-w}" stroke-width="3"/><path d="M${x} ${y-w} A${w} ${w} 0 0 1 ${x+w} ${y}" stroke-dasharray="6 6" stroke-width="1.5"/>`:`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+w}" stroke-width="3"/><path d="M${x} ${y+w} A${w} ${w} 0 0 0 ${x+w} ${y}" stroke-dasharray="6 6" stroke-width="1.5"/>`;
+const WARCH=`<g fill="none" stroke="var(--ink)">
+<path d="M80 80 H160 M340 80 H740 M900 80 H1120 V720 H80 V80" stroke-width="9"/>
+${WIN(160,340,80)}${WIN(740,900,80)}
+<path d="M80 330 H220 M320 330 H780 M880 330 H1120" stroke-width="7"/>
+<path d="M80 430 H150 M380 430 H550 M620 430 H660 M720 430 H790 M850 430 H940 M1020 430 H1120" stroke-width="7"/>
+<path d="M580 80 V330" stroke-width="7"/>
+<path d="M460 80 V250 H490 M550 250 H580" stroke-width="6"/>${DOOR(490,250,60,-1)}
+<path d="M960 80 V250 H990 M1050 250 H1120" stroke-width="6"/>${DOOR(990,250,60,-1)}
+<path d="M420 430 V720 M640 430 V720 M760 430 V720 M900 430 V720" stroke-width="7"/>
+${DOOR(320,330,100,2)}${DOOR(880,330,100,2)}
+${DOOR(550,430,70,-1)}${DOOR(660,430,60,-1)}${DOOR(790,430,60,-1)}${DOOR(940,430,80,-1)}
+<line x1="704" y1="330" x2="704" y2="380" stroke-width="3"/><line x1="704" y1="430" x2="704" y2="380" stroke-width="3"/>
+<path d="M704 330 A50 50 0 0 1 754 380 M704 430 A50 50 0 0 0 754 380" stroke-dasharray="6 6" stroke-width="1.5"/>${T(714,426,'fire doors')}
+<rect x="100" y="160" width="200" height="90" rx="8" stroke-width="2"/><rect x="100" y="160" width="40" height="90" stroke-width="1.5"/>${TB(190,212,'BED')}
+<rect x="84" y="150" width="8" height="110" fill="var(--ink)" stroke="none"/>
+<rect x="600" y="160" width="200" height="90" rx="8" stroke-width="2"/><rect x="600" y="160" width="40" height="90" stroke-width="1.5"/>${TB(690,212,'BED')}
+<rect x="584" y="150" width="8" height="110" fill="var(--ink)" stroke="none"/>
+<rect x="400" y="288" width="44" height="32" rx="6" stroke-width="2"/>${T(330,282,'wash-hand basin')}
+<rect x="900" y="288" width="44" height="32" rx="6" stroke-width="2"/>${T(830,282,'wash-hand basin')}
+${TB(120,120+0,'DELIVERY ROOM 1')}${TB(620,120,'DELIVERY ROOM 2')}
+${TB(472,130,'EN-SUITE')}<rect x="476" y="160" width="40" height="28" rx="7" stroke-width="2"/><rect x="530" y="150" width="36" height="46" rx="9" stroke-width="2"/>
+${TB(972,130,'EN-SUITE')}<rect x="976" y="160" width="40" height="28" rx="7" stroke-width="2"/><rect x="1060" y="150" width="40" height="80" stroke-width="2"/>
+${TB(420,390,'CORRIDOR')}
+${TB(100,470,"MIDWIVES' STATION")}<path d="M150 470 V600 H380" stroke-width="2"/><path d="M170 470 V580 H380" stroke-width="2"/>${T(200,560,'desk')}
+${TB(520,470,'CLEAN')}${TB(520,494,'UTILITY')}<rect x="436" y="600" width="190" height="34" stroke-width="2"/><rect x="436" y="660" width="190" height="34" stroke-width="2"/>${T(480,624,'shelves')}
+${TB(650,580,'PLANT')}${TB(650,604,'RISER')}
+${TB(772,470,'STAFF WC')}<rect x="800" y="640" width="36" height="46" rx="9" stroke-width="2"/><rect x="852" y="500" width="40" height="28" rx="7" stroke-width="2"/>
+${TB(930,470,'ESCAPE STAIR')}<rect x="940" y="500" width="70" height="200" stroke-width="2"/><rect x="1030" y="500" width="70" height="200" stroke-width="2"/>
+${[0,1,2,3,4,5,6,7,8].map(k=>`<line x1="940" y1="${520+k*20}" x2="1010" y2="${520+k*20}" stroke-width="1"/><line x1="1030" y1="${520+k*20}" x2="1100" y2="${520+k*20}" stroke-width="1"/>`).join('')}
+</g>`;
+const LAMP=(x,y)=>`<circle cx="${x}" cy="${y}" r="12" stroke-width="1.5"/><path d="M${x-8} ${y-8} L${x+8} ${y+8} M${x+8} ${y-8} L${x-8} ${y+8}" stroke-width="1"/>`;
+const SOCK=(x,y)=>`<circle cx="${x}" cy="${y}" r="8" stroke-width="2.5"/><path d="M${x-6} ${y} H${x+6} M${x} ${y-6} V${y+6}" stroke-width="2"/>`;
+const WSVC=`<g stroke="var(--svc)" fill="none">
+<rect x="120" y="372" width="960" height="30" stroke-width="2"/><text x="140" y="393" ${F} font-size="17" fill="var(--svc)" stroke="none">main air duct</text>
+<path d="M100 352 H1100" stroke-width="3" stroke-dasharray="12 5"/><text x="600" y="346" ${F} font-size="16" fill="var(--svc)" stroke="none">cold water main</text>
+${[200,240,280].map(x=>`<circle cx="${x}" cy="96" r="9" stroke-width="2.5"/>`).join('')}<text x="300" y="118" ${F} font-size="16" fill="var(--svc)" stroke="none">medical gas outlets</text>
+${[180,200,220].map(y=>`<circle cx="602" cy="${y}" r="8" stroke-width="2.5"/>`).join('')}
+${SOCK(430,310)}${SOCK(740,312)}${SOCK(330,600)}${SOCK(220,600)}
+<path d="M470 190 L270 330 L270 352" stroke-width="5"/><text x="352" y="232" ${F} font-size="16" fill="var(--svc)" stroke="none">waste pipe</text>
+<rect x="720" y="88" width="240" height="22" stroke-width="2"/><text x="800" y="140" ${F} font-size="16" fill="var(--svc)" stroke="none">air duct</text><rect x="938" y="84" width="30" height="30" stroke-width="2"/><path d="M938 84 L968 114 M968 84 L938 114" stroke-width="1"/>
+<rect x="985" y="244" width="70" height="14" fill="var(--svc)" fill-opacity=".25" stroke-width="2"/><text x="1000" y="282" ${F} font-size="16" fill="var(--svc)" stroke="none">radiator</text>
+<path d="M912 290 V352" stroke-width="3" stroke-dasharray="12 5"/><text x="952" y="322" ${F} font-size="15" fill="var(--svc)" stroke="none">water riser</text>
+<rect x="484" y="402" width="24" height="130" stroke-width="2"/><text x="516" y="530" ${F} font-size="15" fill="var(--svc)" stroke="none">duct branch</text>
+<rect x="652" y="436" width="78" height="56" stroke-width="2"/><path d="M652 436 L730 492 M730 436 L652 492" stroke-width="1"/><text x="652" y="520" ${F} font-size="15" fill="var(--svc)" stroke="none">air handling</text><text x="652" y="538" ${F} font-size="15" fill="var(--svc)" stroke="none">unit</text>
+<rect x="842" y="600" width="46" height="20" fill="var(--svc)" fill-opacity=".25" stroke-width="2"/><text x="770" y="590" ${F} font-size="15" fill="var(--svc)" stroke="none">distribution board</text>
+<path d="M1108 446 L960 700" stroke-width="5"/><text x="1040" y="460" ${F} font-size="15" fill="var(--svc)" stroke="none">waste</text>
+${[[250,290],[400,210],[700,290],[860,200],[260,520],[520,560],[830,520]].map(([x,y])=>LAMP(x,y)).join('')}
+</g>`;
+const WING=[
+ {x:270,y:330,r:34,segs:[[324,292,270,330],[270,330,270,352]],name:'The waste pipe runs across the door to delivery room 1',grid:'B2',what:"On the services drawing, the waste pipe runs through the door to delivery room 1.",hint:'Check the doors from the corridor into the delivery rooms.',why:'Beds and trolleys must pass through; the pipe would block the doorway',fix:'Run the pipe inside the en-suite wall and down the riser',imp:'Safety, time, cost',fixer:'Building services engineer'},
+ {x:240,y:96,r:44,name:'The medical gas outlets in room 1 are in the window',grid:'B1',what:"In delivery room 1, the medical gas outlets are in the same place as the window.",hint:'Where should medical gas outlets be? Compare the two delivery rooms.',why:'Outlets cannot go in glass, and they must be on the bed-head wall',fix:'Move the outlets to the bed-head wall',imp:'Safety, quality',fixer:'Building services engineer'},
+ {x:430,y:306,r:26,name:'A socket is next to the basin in room 1',grid:'C2',what:"In delivery room 1, an electrical socket is next to the wash-hand basin.",hint:'Water and electricity do not mix. Check both basins.',why:'Sockets must be kept away from basins and splashing water',fix:'Move the socket along the wall, away from the basin',imp:'Safety',fixer:'Building services engineer'},
+ {x:1020,y:250,r:36,name:'The radiator blocks the en-suite door in room 2',grid:'E2–F2',what:"In delivery room 2, the radiator is fixed across the en-suite doorway.",hint:'Can you still walk into both en-suites?',why:'Nobody could get into the en-suite',fix:'Move the radiator to a clear stretch of wall',imp:'Quality, time',fixer:'Building services engineer'},
+ {x:912,y:330,r:26,name:'The water riser goes through a column',grid:'E2',what:"The cold water riser runs straight through the column at E2.",hint:'Look at the dark squares along the corridor walls.',why:'Columns hold the building up and must not be cut or drilled',fix:'Route the riser beside the column, inside the wall',imp:'Safety, cost, time',fixer:'Structural engineer'},
+ {x:830,y:96,r:40,name:'The air duct crosses the window in room 2',grid:'E1',what:"In delivery room 2, the air duct runs across the window.",hint:'Look along both windows on the top wall.',why:'It would block the window and the light; ducts go above the ceiling, away from windows',fix:'Reroute the duct through the ceiling space, clear of the window',imp:'Quality, sustainability, cost',fixer:'Building services engineer'},
+ {x:865,y:610,r:32,name:'An electrical distribution board is in the staff WC',grid:'E4',what:"On the services drawing, the electrical distribution board is inside the staff WC.",hint:'Which room should never have electrical equipment in it?',why:'Electrical panels must not be in toilets or wet rooms, and need access for maintenance',fix:'Move the board into the plant riser or a cupboard',imp:'Safety, quality',fixer:'Building services engineer'},
+ {x:1035,y:575,r:48,name:'A waste pipe runs across the escape stair',grid:'F3–F4',what:"On the services drawing, a waste pipe runs across the escape stair.",hint:'People must be able to escape safely in a fire. Check the stair.',why:'The escape stair must stay completely clear so people can get out in a fire',fix:'Run the pipe in the riser or the wall, away from the stair',imp:'Safety, cost',fixer:'Building services engineer'},
+ {x:496,y:430,r:26,name:'The duct branch goes through a column',grid:'C3',what:"The duct branch into the clean utility room runs straight through the column at C3.",hint:'Follow each duct branch. Does one go through a dark square?',why:'Columns hold the building up and must not be cut',fix:'Move the branch to one side of the column',imp:'Safety, cost, time',fixer:'Structural engineer'},
+ {x:690,y:462,r:36,name:'The air handling unit blocks the plant riser door',grid:'D3',what:"The air handling unit is drawn across the plant riser doorway.",hint:'Could an engineer get into every room to fix things?',why:'Nobody could get into the riser for maintenance',fix:'Move the unit further into the riser, clear of the door',imp:'Quality, time, cost',fixer:'Building services engineer'}
+];
+
+const LEVELS={room:{grid:GRID,arch:ARCH,svc:SVC,cols:COLS,cl:BUILT,vb:'0 0 700 560',time:1200,minw:520},
+  wing:{grid:WGRID,arch:WARCH,svc:WSVC,cols:WCOLS,cl:WING,vb:'0 0 1200 800',time:1500,minw:820}};
+let lv='room';
+let CL=BUILT, custom={arch:null,svc:null,pts:[]}, usingCustom=false;
+const TIME=()=>usingCustom?1200:LEVELS[lv].time;
+const imgLayer=src=>src?`<image href="${src}" x="0" y="0" width="700" height="560" preserveAspectRatio="xMidYMid meet"/>`:'';
+const KEYITEMS=[
+ ['Wall','<path d="M2 13 H38" stroke="var(--ink)" stroke-width="6"/>'],
+ ['Door (dashed line shows it swinging open)','<path d="M8 22 V6 M8 6 A16 16 0 0 1 24 22" stroke="var(--ink)" stroke-width="2" fill="none" stroke-dasharray="3 3"/><path d="M8 22 V6" stroke="var(--ink)" stroke-width="2.5"/>'],
+ ['Window','<path d="M4 8 H36 M4 13 H36 M4 18 H36" stroke="var(--ink)" stroke-width="1.5"/>'],
+ ['Column (holds the building up)','<rect x="12" y="4" width="18" height="18" fill="var(--ink)"/><path d="M12 4 L30 22" stroke="var(--sheet)" stroke-width="1.5"/>'],
+ ['Electrical socket','<circle cx="20" cy="13" r="7" fill="none" stroke="var(--svc)" stroke-width="2"/><path d="M15 13 H25 M20 8 V18" stroke="var(--svc)" stroke-width="2"/>'],
+ ['Small socket at the bed head','<circle cx="20" cy="13" r="5" fill="none" stroke="var(--svc)" stroke-width="2"/>'],
+ ['Medical gas outlet (oxygen, suction, air)','<circle cx="20" cy="13" r="7" fill="none" stroke="var(--svc)" stroke-width="2.5"/>'],
+ ['Ceiling light','<circle cx="20" cy="13" r="9" fill="none" stroke="var(--svc)" stroke-width="1.5"/><path d="M14 7 L26 19 M26 7 L14 19" stroke="var(--svc)"/>'],
+ ['Air duct (carries fresh air)','<rect x="3" y="7" width="34" height="12" fill="none" stroke="var(--svc)" stroke-width="2"/>'],
+ ['Pipe (solid: waste, dashed: water)','<path d="M3 9 H37" stroke="var(--svc)" stroke-width="3"/><path d="M3 18 H37" stroke="var(--svc)" stroke-width="2.5" stroke-dasharray="7 3"/>'],
+ ['Fan box at the end of the duct','<rect x="11" y="3" width="20" height="20" fill="none" stroke="var(--svc)" stroke-width="2"/><path d="M11 3 L31 23 M31 3 L11 23" stroke="var(--svc)"/>'],
+ ['Radiator (heater)','<rect x="5" y="8" width="30" height="10" fill="var(--svc)" fill-opacity=".25" stroke="var(--svc)" stroke-width="2"/>']];
+document.querySelectorAll('.key').forEach(k=>{ k.innerHTML='<h4>Symbol key · black = architect, blue = services · grid: A to D across, 1 to 4 down</h4>'+KEYITEMS.map(([t,g])=>`<span><svg viewBox="0 0 40 26" aria-hidden="true">${g}</svg>${t}</span>`).join(''); });
+function drawStatic(){ const L=LEVELS[lv];
+  ['arch','svc','overlay'].forEach(id=>{ $(id).setAttribute('viewBox',L.vb); $(id).style.minWidth=L.minw+'px'; });
+  $('arch').innerHTML=L.grid+L.arch+colsAt('var(--ink)',1,L.cols); $('svc').innerHTML=L.grid+colsAt('var(--str)',.55,L.cols)+L.svc;
+  document.querySelectorAll('.wingrow').forEach(r=>r.hidden=lv!=='wing');
+  document.querySelectorAll('[data-lv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lv===lv?'true':'false'));
+  $('rankroom').hidden=lv!=='room'; $('rankwing').hidden=lv!=='wing'; }
+function drawOverlay(){
+  const L=LEVELS[lv];
+  if(usingCustom){ $('overlay').setAttribute('viewBox','0 0 700 560'); $('overlay').style.minWidth='520px'; }
+  const base=usingCustom?imgLayer(custom.arch):L.grid+L.arch+colsAt('var(--ink)',1,L.cols);
+  const top=usingCustom?imgLayer(custom.svc):L.svc;
+  $('overlay').innerHTML=base+`<g id="svcl" style="opacity:${$('opacity').value/100}">${top}</g><g id="marks"></g>`;
+}
+let found=[], misses=0, missRun=0, hints=0, left=TIME(), timer=null, nextHint=0, pending=-1, log={};
+const N=()=>CL.length;
+function update(){ $('found').textContent=found.length+'/'+N(); $('miss').textContent=misses; $('hints').textContent=hints;
+  $('clock').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');
+  $('inv-sub').textContent=`Find ${N()} clashes in ${Math.round(TIME()/60)} minutes`;
+  $('tq-pick').innerHTML='<option value="">'+(found.length?'Choose a clash':'Find a clash first, or type your own below')+'</option>'+found.map(i=>`<option value="${i}">${esc(CL[i].name)}</option>`).join(''); drawExtra(); }
+function reset(){ clearInterval(timer); timer=null; found=[]; misses=0; missRun=0; hints=0; left=TIME(); nextHint=0; pending=-1; log={}; $('logbox').hidden=true;
+  $('start').textContent='Start'; $('msg').textContent=''; $('hintbox').textContent=''; $('foundlist').innerHTML=''; drawOverlay(); update(); }
+function startTimer(){ if(timer) return; $('start').textContent='Clock running';
+  timer=setInterval(()=>{ left=Math.max(0,left-1); update(); if(!left){clearInterval(timer); $('msg').textContent='Time is up. Well done for what you found. Check the answers with your host.';} },1000); }
+$('start').addEventListener('click',startTimer);
+$('reset').addEventListener('click',reset);
+$('opacity').addEventListener('input',e=>{const g=$('svcl'); if(g) g.style.opacity=e.target.value/100;});
+$('hint').addEventListener('click',()=>{
+  const todo=CL.map((c,i)=>i).filter(i=>!found.includes(i));
+  if(!todo.length){$('hintbox').textContent='You have found them all.';return;}
+  const i=todo[nextHint%todo.length]; nextHint++; hints++;
+  $('hintbox').textContent='Hint: '+(CL[i].hint||'Ask your host to point you to the right area.'); update(); });
+function svgPoint(svg,e){ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()); }
+$('overlay').addEventListener('click',e=>{
+  startTimer();
+  if(!left) return;
+  if(pending>=0){ $('msg').textContent='Log the clash you spotted first, or press "Not sure, look again".'; return; }
+  const p=svgPoint($('overlay'),e), marks=$('marks');
+  const dseg=(x1,y1,x2,y2)=>{const dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((p.x-x1)*dx+(p.y-y1)*dy)/(dx*dx+dy*dy)));return Math.hypot(x1+t*dx-p.x,y1+t*dy-p.y);};
+  const hit=CL.findIndex(c=>Math.hypot(c.x-p.x,c.y-p.y)<c.r||(c.segs||[]).some(g=>dseg(...g)<22));
+  if(hit>=0 && !found.includes(hit)){
+    pending=hit; const c=CL[hit];
+    marks.insertAdjacentHTML('beforeend',`<circle id="pend" cx="${c.x}" cy="${c.y}" r="${c.r-6}" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="6 5"/>`);
+    $('log-title').textContent='You spotted something'+(c.grid?' near grid '+c.grid:'')+'. Explain it to log it.';
+    $('log-what').value=''; $('log-why').value=''; document.querySelectorAll('.imps input').forEach(x=>x.checked=false); $('logmsg').textContent='';
+    $('logbox').hidden=false; $('msg').textContent=''; $('log-what').focus();
+  } else if(hit>=0){ $('msg').textContent='You already logged that one.'; }
+  else { misses++; missRun++;
+    const xg=document.createElementNS('http://www.w3.org/2000/svg','path'); xg.setAttribute('d',`M${p.x-6} ${p.y-6} L${p.x+6} ${p.y+6} M${p.x+6} ${p.y-6} L${p.x-6} ${p.y+6}`); xg.setAttribute('stroke','var(--muted)'); xg.setAttribute('stroke-width','2'); xg.style.transition='opacity .4s'; marks.appendChild(xg);
+    setTimeout(()=>{xg.style.opacity='0';setTimeout(()=>xg.remove(),450);},1000);
+    $('msg').textContent='No clash there. Keep looking.';
+    if(missRun>=3){ missRun=0; const todo=CL.map((c,i)=>i).filter(i=>!found.includes(i)); if(todo.length){ const i=todo[nextHint%todo.length]; nextHint++; $('hintbox').textContent='Free hint: '+(CL[i].hint||'Ask your host to point you to the right area.'); } } }
+  update(); });
+const words=t=>t.trim().split(/\s+/).filter(Boolean).length;
+$('logit').addEventListener('click',()=>{
+  const what=$('log-what').value.trim(), why=$('log-why').value.trim(), imp=[...document.querySelectorAll('.imps input:checked')].map(x=>x.value);
+  if(words(what)<3||words(why)<4||!imp.length){ $('logmsg').textContent='Say what clashes, explain why in a sentence, and tick at least one thing it could affect.'; return; }
+  const i=pending, c=CL[i]; pending=-1; missRun=0; found.push(i); log[i]={what,why,imp}; const n=found.length;
+  const pe=$('pend'); if(pe) pe.remove();
+  $('marks').insertAdjacentHTML('beforeend',`<circle cx="${c.x}" cy="${c.y}" r="${c.r-6}" fill="none" stroke="var(--red)" stroke-width="4"/><circle cx="${c.x+c.r-8}" cy="${c.y-c.r+8}" r="13" fill="var(--red)"/><text x="${c.x+c.r-8}" y="${c.y-c.r+13}" text-anchor="middle" ${M} font-size="14" fill="var(--red-ink)">${n}</text>`);
+  $('foundlist').insertAdjacentHTML('beforeend',`<li><b>${esc(c.name)}</b>${c.grid?' (grid '+esc(c.grid)+')':''}<span class="mine">Your reason: ${esc(why)} · Affects: ${esc(imp.join(', '))}</span></li>`);
+  $('logbox').hidden=true;
+  const tu=TIME()-left; $('msg').textContent=n===N()?`All ${N()} logged in ${Math.floor(tu/60)} min ${tu%60} s! Now write a TQ about one of them.`:'Logged. Keep going.';
+  if(n===N()){clearInterval(timer);timer=null;$('start').textContent='Finished';}
+  update(); });
+$('logcancel').addEventListener('click',()=>{ pending=-1; const pe=$('pend'); if(pe) pe.remove(); $('logbox').hidden=true; $('msg').textContent='Look again, then tap the spot when you are sure.'; });
+$('toportfolio').addEventListener('click',()=>{ const used=TIME()-left;
+  $('pf-score').value=`${found.length} of ${N()} clashes found in ${Math.floor(used/60)} min ${used%60} s, ${hints} hint${hints===1?'':'s'}`; location.hash='portfolio'; });
+$('tq-pick').addEventListener('change',e=>{ const i=e.target.value, c=CL[i]; if(!c) return; $('tq-loc').value=c.grid||''; $('tq-what').value=c.what||(log[i]&&log[i].what)||c.name; if(log[i]&&!$('tq-why').value) $('tq-why').value=log[i].why; });
+function tqText(){ const v=id=>$(id).value.trim()||'(not filled in)';
+  return `Technical query ${v('tq-no')}\nFrom: ${v('tq-by')}\nTo: ${v('tq-to')}\nWhere: grid ${v('tq-loc')}\nAnswer needed by: ${v('tq-date')}\n\nWhat is in the same place:\n${v('tq-what')}\n\nWhy this is a problem:\n${v('tq-why')}\n\nSuggested fix:\n${v('tq-fix')}\n\nWho should change their drawing: ${v('tq-fixer')}`; }
+$('tq2pf').addEventListener('click',()=>{ $('pf-tq').value=tqText(); const pick=$('tq-pick'); if(pick.value&&!$('pf-1').value) $('pf-1').value=pick.options[pick.selectedIndex].text+': '; $('copymsg').textContent='Added to your portfolio. Now show it to your host.'; });
+$('copytq').addEventListener('click',()=>{
+  const txt=tqText();
+  const out=$('tqout'); out.value=txt;
+  const fb=()=>{out.hidden=false;out.select();$('copymsg').textContent='Select and copy the text below.';};
+  try{ navigator.clipboard.writeText(txt).then(()=>{$('copymsg').textContent='Copied. Paste it into an email or your portfolio.';out.hidden=false;},fb);}catch(err){fb();} });
+function drawAnswers(){ $('anstable').innerHTML=CL.map((c,i)=>`<tr><td class="t">${i+1}</td><td>${esc(c.name)}</td><td class="t">${esc(c.grid||'')}</td><td>${esc(c.why||'')}</td><td>${esc(c.imp||'')}</td><td>${esc(c.fixer||'')}</td><td>${esc(c.fix||'')}</td></tr>`).join(''); }
+const FIXERS=['Architect','Building services engineer','Structural engineer','Design manager'];
+function drawExtra(){ const b=$('extbody'); if(!b) return;
+  const keep={}; b.querySelectorAll('select').forEach(x=>keep[x.id]=x.value);
+  b.innerHTML=found.length?found.map(i=>`<tr><td>${esc(CL[i].name)}</td><td><select id="rk${i}" aria-label="How serious">${['',...found.map((_,k)=>k+1)].map(v=>`<option>${v}</option>`).join('')}</select></td><td><select id="fx${i}" aria-label="Who should fix it">${['',...FIXERS].map(v=>`<option>${esc(v)}</option>`).join('')}</select></td><td id="ck${i}"></td></tr>`).join(''):'<tr><td colspan="4">Find and log some clashes first.</td></tr>';
+  for(const id in keep){const x=$(id); if(x) x.value=keep[id];} }
+$('extcheck').addEventListener('click',()=>{ if(!found.length){$('extmsg').textContent='Find some clashes first.';return;} let ok=0;
+  found.forEach(i=>{ const want=CL[i].fixer, got=$('fx'+i).value; const cell=$('ck'+i); if(!want){cell.textContent='Ask your host';return;} if(got===want){ok++;cell.textContent='✓ Right';} else cell.textContent='✗ Usually: '+want; });
+  $('extmsg').textContent=`${ok} of ${found.length} right. Now talk through your ranking with your host.`; });
+/* own drawings */
+function drawSet(){ $('setsvg').innerHTML=(custom.arch||custom.svc?'':`<text x="350" y="280" text-anchor="middle" ${F} font-size="18" fill="var(--muted)">Load your two drawings above</text>`)+imgLayer(custom.arch)+`<g opacity=".8">${imgLayer(custom.svc)}</g>`+custom.pts.map((p,i)=>`<circle cx="${p.x}" cy="${p.y}" r="24" fill="none" stroke="var(--red)" stroke-width="4"/><text x="${p.x}" y="${p.y+5}" text-anchor="middle" ${M} font-size="15" fill="var(--red)">${i+1}</text>`).join('');
+  $('ptlist').innerHTML=custom.pts.map((p,i)=>`<div class="pt"><b>${i+1}</b><input type="text" data-i="${i}" data-k="name" placeholder="What clashes here" value="${esc(p.name)}"><input type="text" data-i="${i}" data-k="fix" placeholder="Likely fix (optional)" value="${esc(p.fix)}"></div>`).join(''); }
+const load=(input,key)=>input.addEventListener('change',()=>{ const f=input.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{custom[key]=r.result; $('rm-'+key).hidden=false; drawSet();}; r.readAsDataURL(f); });
+['arch','svc'].forEach(key=>$('rm-'+key).addEventListener('click',()=>{ custom[key]=null; $('up-'+key).value=''; $('rm-'+key).hidden=true; drawSet();
+  if(usingCustom){ CL=LEVELS[lv].cl; usingCustom=false; drawStatic(); reset(); drawAnswers(); }
+  $('ownmsg').textContent=(key==='arch'?'Architectural plan':'Services drawing')+' removed. Load another to carry on.'; }));
+load($('up-arch'),'arch'); load($('up-svc'),'svc');
+$('setsvg').addEventListener('click',e=>{ if(!custom.arch&&!custom.svc){$('ownmsg').textContent='Load the drawings first.';return;} const p=svgPoint($('setsvg'),e); custom.pts.push({x:p.x,y:p.y,name:'',fix:''}); drawSet(); });
+$('ptlist').addEventListener('input',e=>{ const t=e.target; if(t.dataset.i!==undefined) custom.pts[t.dataset.i][t.dataset.k]=t.value; });
+$('clearpts').addEventListener('click',()=>{custom.pts=[];drawSet();});
+$('usecustom').addEventListener('click',()=>{ if(!custom.arch||!custom.svc||!custom.pts.length){$('ownmsg').textContent='Load both drawings and mark at least one clash.';return;}
+  CL=custom.pts.map((p,i)=>({x:p.x,y:p.y,r:30,name:p.name||'Clash '+(i+1),grid:'',what:p.name,hint:'',why:'',fix:p.fix}));
+  usingCustom=true; reset(); drawAnswers(); $('ownmsg').textContent='Done. The student can now play with your drawings.'; location.hash='investigate'; });
+$('builtin').addEventListener('click',()=>{ CL=LEVELS[lv].cl; usingCustom=false; drawStatic(); reset(); drawAnswers(); $('ownmsg').textContent='Back to the built-in drawings.'; });
+/* views */
+const VIEWS=['start','investigate','drawings','tq','extra','portfolio','host','answers','own'];
+function show(){ const v=(location.hash||'#start').slice(1), view=VIEWS.includes(v)?v:'start';
   document.querySelectorAll('[data-view]').forEach(s=>s.hidden=s.dataset.view!==view);
-  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current', a.getAttribute('href')==='#'+view?'page':'false')); }
-window.addEventListener('hashchange', show); show(); update();
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+view?'page':'false'));
+  window.scrollTo(0,0); }
+const lab=()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}};
+const labObs=new MutationObserver(lab); labObs.observe(document.body,{childList:true,subtree:true}); lab();
+window.addEventListener('hashchange',show);
+document.querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{ lv=b.dataset.lv; CL=LEVELS[lv].cl; usingCustom=false; drawStatic(); reset(); drawAnswers(); }));
+drawStatic(); drawSet(); drawAnswers(); reset(); show();
+}
 </script>
+</body>
+</html>
 
 </body></html>
